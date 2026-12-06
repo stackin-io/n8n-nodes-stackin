@@ -44,4 +44,16 @@ describe('detailOf', () => {
 	it('falls back to the error message without a body', () => {
 		expect(detailOf(new Error('socket hang up')).message).toBe('socket hang up');
 	});
+
+	it('decodes a buffer body returned for a binary request', () => {
+		const body = Buffer.from(JSON.stringify(refusal));
+
+		expect(detailOf({ context: { data: body } }).message).toBe(refusal.detail);
+	});
+
+	it('keeps a non-JSON buffer body as text', () => {
+		expect(detailOf({ context: { data: Buffer.from('upstream down') } }).message).toBe(
+			'upstream down',
+		);
+	});
 });
