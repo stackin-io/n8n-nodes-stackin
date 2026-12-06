@@ -74,7 +74,7 @@ Create, Get, Get Many, Update and Deactivate. A saved client fills the recipient
 
 ### Item
 
-Create or Update, Get, Get Many, Update and Deactivate. A catalog item carries the description, price and fiscal codes, so an invoice line only needs the item.
+Create or Update, Get, Get Many, Update, Deactivate and Classify. Classify returns a suggested fiscal classification for a description; it is never saved on an item. A catalog item carries the description, price and fiscal codes, so an invoice line only needs the item.
 
 ### Company
 

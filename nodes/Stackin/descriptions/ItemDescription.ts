@@ -82,6 +82,13 @@ export const itemDescription: INodeProperties[] = [
 		displayOptions: { show: { resource: ['item'] } },
 		options: [
 			{
+				name: 'Classify',
+				value: 'classify',
+				description:
+					'Suggest the fiscal classification of an item. It is a suggestion, never saved.',
+				action: 'Classify item',
+			},
+			{
 				name: 'Create or Update',
 				value: 'upsert',
 				description: 'Create a new record, or update the current one if it already exists (upsert)',
@@ -142,6 +149,45 @@ export const itemDescription: INodeProperties[] = [
 		options: itemFields(false),
 	},
 
+	{
+		displayName: 'Description',
+		name: 'description',
+		type: 'string',
+		required: true,
+		displayOptions: { show: { resource: ['item'], operation: ['classify'] } },
+		default: '',
+		description: 'What the item is, from 3 to 500 characters',
+	},
+	{
+		displayName: 'Document Type',
+		name: 'documentType',
+		type: 'options',
+		required: true,
+		displayOptions: { show: { resource: ['item'], operation: ['classify'] } },
+		options: [
+			{ name: 'Goods', value: 'nfe', description: 'NF-e, for goods' },
+			{ name: 'Service', value: 'nfse', description: 'NFS-e, for services' },
+		],
+		default: 'nfse',
+	},
+	{
+		displayName: 'Recipient State',
+		name: 'recipientState',
+		type: 'string',
+		displayOptions: { show: { resource: ['item'], operation: ['classify'] } },
+		default: '',
+		placeholder: 'e.g. SP',
+		description: 'Two-letter state code of the recipient',
+	},
+	{
+		displayName: 'Answers (JSON)',
+		name: 'answersJson',
+		type: 'json',
+		displayOptions: { show: { resource: ['item'], operation: ['classify'] } },
+		default: '',
+		description: 'Answers to the questions of a previous classification, as in the API reference',
+	},
+
 	itemId(['get', 'update', 'deactivate']),
 	{
 		displayName: 'Update Fields',
@@ -163,7 +209,13 @@ export const itemDescription: INodeProperties[] = [
 		default: {},
 		options: [
 			{ displayName: 'Active', name: 'is_active', type: 'boolean', default: true },
-			{ displayName: 'Kind', name: 'kind', type: 'options', options: kindOptions, default: 'service' },
+			{
+				displayName: 'Kind',
+				name: 'kind',
+				type: 'options',
+				options: kindOptions,
+				default: 'service',
+			},
 			{ displayName: 'Search', name: 'search', type: 'string', default: '' },
 		],
 	},
