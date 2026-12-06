@@ -42,6 +42,18 @@ export const invoiceDescription: INodeProperties[] = [
 				action: 'Cancel invoice',
 			},
 			{
+				name: 'Correct',
+				value: 'correct',
+				description: 'File a correction letter (CC-e) against an authorized NF-e',
+				action: 'Correct invoice',
+			},
+			{
+				name: 'Explain Rejection',
+				value: 'explainRejection',
+				description: 'Read why an invoice was refused, in plain words, and what to change',
+				action: 'Explain invoice rejection',
+			},
+			{
 				name: 'Get',
 				value: 'get',
 				description: 'Retrieve an invoice',
@@ -60,22 +72,46 @@ export const invoiceDescription: INodeProperties[] = [
 				action: 'Get invoice PDF',
 			},
 			{
+				name: 'Get Stats',
+				value: 'getStats',
+				description: 'Count the invoices of the company over a period',
+				action: 'Get invoice stats',
+			},
+			{
+				name: 'Get Submissions',
+				value: 'getSubmissions',
+				description: 'List every attempt made for an invoice, with what the authorizer answered',
+				action: 'Get invoice submissions',
+			},
+			{
 				name: 'Issue',
 				value: 'issue',
 				description: 'Issue an NFS-e or an NF-e',
 				action: 'Issue invoice',
 			},
+			{
+				name: 'Reissue',
+				value: 'reissue',
+				description: 'Retry the submission of a previous invoice',
+				action: 'Reissue invoice',
+			},
+			{
+				name: 'Validate',
+				value: 'validate',
+				description: 'Run every check of an issuance without sending anything to the authorizer',
+				action: 'Validate invoice',
+			},
 		],
 		default: 'issue',
 	},
 
-	documentType(['issue']),
+	documentType(['issue', 'validate']),
 	{
 		displayName: 'Saved Client Name or ID',
 		name: 'clientId',
 		type: 'options',
 		typeOptions: { loadOptionsMethod: 'getClients' },
-		displayOptions: { show: { resource: ['invoice'], operation: ['issue'] } },
+		displayOptions: { show: { resource: ['invoice'], operation: ['issue', 'validate'] } },
 		default: '',
 		description:
 			'A client saved in Stackin; its data fills the recipient fields left empty. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
@@ -85,7 +121,7 @@ export const invoiceDescription: INodeProperties[] = [
 		name: 'recipient',
 		type: 'collection',
 		placeholder: 'Add Recipient Field',
-		displayOptions: { show: { resource: ['invoice'], operation: ['issue'] } },
+		displayOptions: { show: { resource: ['invoice'], operation: ['issue', 'validate'] } },
 		default: {},
 		options: [
 			{
@@ -123,7 +159,7 @@ export const invoiceDescription: INodeProperties[] = [
 		name: 'recipientAddress',
 		type: 'fixedCollection',
 		placeholder: 'Add Address',
-		displayOptions: { show: { resource: ['invoice'], operation: ['issue'] } },
+		displayOptions: { show: { resource: ['invoice'], operation: ['issue', 'validate'] } },
 		typeOptions: { multipleValues: false },
 		default: {},
 		description: 'Required for an NF-e',
@@ -141,7 +177,7 @@ export const invoiceDescription: INodeProperties[] = [
 		type: 'fixedCollection',
 		placeholder: 'Add Line',
 		required: true,
-		displayOptions: { show: { resource: ['invoice'], operation: ['issue'] } },
+		displayOptions: { show: { resource: ['invoice'], operation: ['issue', 'validate'] } },
 		typeOptions: { multipleValues: true },
 		default: {},
 		options: [
@@ -155,7 +191,8 @@ export const invoiceDescription: INodeProperties[] = [
 						type: 'number',
 						typeOptions: { numberPrecision: 2 },
 						default: 0,
-						description: 'Gross total of the line in BRL. Leave at 0 to use unit price and quantity.',
+						description:
+							'Gross total of the line in BRL. Leave at 0 to use unit price and quantity.',
 					},
 					{
 						displayName: 'Catalog Item Name or ID',
@@ -212,7 +249,7 @@ export const invoiceDescription: INodeProperties[] = [
 		displayName: 'Idempotency Key',
 		name: 'idempotencyKey',
 		type: 'string',
-		displayOptions: { show: { resource: ['invoice'], operation: ['issue', 'cancel'] } },
+		displayOptions: { show: { resource: ['invoice'], operation: ['issue', 'cancel', 'reissue'] } },
 		default: '',
 		description:
 			'Repeating a request with the same key and body returns the first response instead of issuing again. Kept for 24 hours. Use the ID of the event that started the workflow, such as a payment ID.',
@@ -222,7 +259,7 @@ export const invoiceDescription: INodeProperties[] = [
 		name: 'additionalFields',
 		type: 'collection',
 		placeholder: 'Add Field',
-		displayOptions: { show: { resource: ['invoice'], operation: ['issue'] } },
+		displayOptions: { show: { resource: ['invoice'], operation: ['issue', 'validate'] } },
 		default: {},
 		options: [
 			{
@@ -267,8 +304,55 @@ export const invoiceDescription: INodeProperties[] = [
 		],
 	},
 
-	accessKey(['get', 'cancel', 'getPdf']),
+	accessKey(['get', 'cancel', 'getPdf', 'correct']),
 	documentType(['get', 'cancel', 'getPdf']),
+	{
+		displayName: 'Document Type',
+		name: 'documentType',
+		type: 'options',
+		required: true,
+		displayOptions: { show: { resource: ['invoice'], operation: ['correct'] } },
+		options: [
+			{
+				name: 'Goods',
+				value: 'nfe',
+				description: 'NF-e, the only document with a correction letter',
+			},
+		],
+		default: 'nfe',
+	},
+	{
+		displayName: 'Correction',
+		name: 'correction',
+		type: 'string',
+		required: true,
+		displayOptions: { show: { resource: ['invoice'], operation: ['correct'] } },
+		default: '',
+		description: 'The text of the correction letter, from 15 to 1000 characters',
+	},
+	{
+		displayName: 'Invoice ID',
+		name: 'invoiceId',
+		type: 'string',
+		required: true,
+		displayOptions: {
+			show: {
+				resource: ['invoice'],
+				operation: ['reissue', 'explainRejection', 'getSubmissions'],
+			},
+		},
+		default: '',
+		description: 'The ID of the invoice, as returned when it was issued',
+	},
+	{
+		displayName: 'Days',
+		name: 'days',
+		type: 'number',
+		displayOptions: { show: { resource: ['invoice'], operation: ['getStats'] } },
+		typeOptions: { minValue: 1, maxValue: 365 },
+		default: 30,
+		description: 'How many days back the stats cover, from 1 to 365',
+	},
 	{
 		displayName: 'Reason',
 		name: 'reason',

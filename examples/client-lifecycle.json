@@ -1,0 +1,194 @@
+{
+  "name": "Create, read, update and deactivate a client",
+  "nodes": [
+    {
+      "id": "t",
+      "name": "Manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "create-client",
+      "name": "Create client",
+      "type": "n8n-nodes-stackin.stackin",
+      "typeVersion": 1,
+      "position": [
+        300,
+        0
+      ],
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "client",
+        "operation": "create",
+        "name": "Cliente n8n teste",
+        "additionalFields": {
+          "email": "teste-n8n@example.com",
+          "tax_id": "00000000000191"
+        }
+      },
+      "credentials": {
+        "stackinOAuth2Api": {
+          "id": "",
+          "name": "Stackin account"
+        }
+      }
+    },
+    {
+      "id": "get-client",
+      "name": "Get client",
+      "type": "n8n-nodes-stackin.stackin",
+      "typeVersion": 1,
+      "position": [
+        600,
+        0
+      ],
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "client",
+        "operation": "get",
+        "clientId": "={{ $('Create client').first().json.id }}"
+      },
+      "credentials": {
+        "stackinOAuth2Api": {
+          "id": "",
+          "name": "Stackin account"
+        }
+      }
+    },
+    {
+      "id": "update-client",
+      "name": "Update client",
+      "type": "n8n-nodes-stackin.stackin",
+      "typeVersion": 1,
+      "position": [
+        900,
+        0
+      ],
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "client",
+        "operation": "update",
+        "clientId": "={{ $('Create client').first().json.id }}",
+        "updateFields": {
+          "phone": "48999990000"
+        }
+      },
+      "credentials": {
+        "stackinOAuth2Api": {
+          "id": "",
+          "name": "Stackin account"
+        }
+      }
+    },
+    {
+      "id": "list-clients",
+      "name": "List clients",
+      "type": "n8n-nodes-stackin.stackin",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "client",
+        "operation": "getAll",
+        "limit": 5,
+        "filters": {
+          "search": "n8n"
+        }
+      },
+      "credentials": {
+        "stackinOAuth2Api": {
+          "id": "",
+          "name": "Stackin account"
+        }
+      }
+    },
+    {
+      "id": "deactivate-client",
+      "name": "Deactivate client",
+      "type": "n8n-nodes-stackin.stackin",
+      "typeVersion": 1,
+      "position": [
+        1500,
+        0
+      ],
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "client",
+        "operation": "deactivate",
+        "clientId": "={{ $('Create client').first().json.id }}"
+      },
+      "credentials": {
+        "stackinOAuth2Api": {
+          "id": "",
+          "name": "Stackin account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Manual": {
+      "main": [
+        [
+          {
+            "node": "Create client",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create client": {
+      "main": [
+        [
+          {
+            "node": "Get client",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get client": {
+      "main": [
+        [
+          {
+            "node": "Update client",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update client": {
+      "main": [
+        [
+          {
+            "node": "List clients",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List clients": {
+      "main": [
+        [
+          {
+            "node": "Deactivate client",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {}
+}

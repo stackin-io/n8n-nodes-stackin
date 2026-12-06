@@ -8,13 +8,18 @@ import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workf
 
 import { clientDescription } from './descriptions/ClientDescription';
 import { companyDescription } from './descriptions/CompanyDescription';
+import { invalidationDescription } from './descriptions/InvalidationDescription';
 import { invoiceDescription } from './descriptions/InvoiceDescription';
 import { itemDescription } from './descriptions/ItemDescription';
+import { receivedInvoiceDescription } from './descriptions/ReceivedInvoiceDescription';
+import { referenceDescription } from './descriptions/ReferenceDescription';
 import { authenticationProperties } from './descriptions/shared';
 import {
 	getClients,
 	getClientsRequired,
 	getCompanies,
+	getFiscalKinds,
+	getFiscalKindsRequired,
 	getItems,
 	getItemsRequired,
 } from './loadOptions';
@@ -57,6 +62,9 @@ export class Stackin implements INodeType {
 					{ name: 'Company', value: 'company' },
 					{ name: 'Invoice', value: 'invoice' },
 					{ name: 'Item', value: 'item' },
+					{ name: 'Numbering Invalidation', value: 'invalidation' },
+					{ name: 'Received Invoice', value: 'receivedInvoice' },
+					{ name: 'Reference Data', value: 'reference' },
 				],
 				default: 'invoice',
 			},
@@ -64,11 +72,22 @@ export class Stackin implements INodeType {
 			...clientDescription,
 			...itemDescription,
 			...companyDescription,
+			...invalidationDescription,
+			...receivedInvoiceDescription,
+			...referenceDescription,
 		],
 	};
 
 	methods = {
-		loadOptions: { getCompanies, getClients, getClientsRequired, getItems, getItemsRequired },
+		loadOptions: {
+			getCompanies,
+			getClients,
+			getClientsRequired,
+			getFiscalKinds,
+			getFiscalKindsRequired,
+			getItems,
+			getItemsRequired,
+		},
 	};
 
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
@@ -81,14 +100,19 @@ export class Stackin implements INodeType {
 		for (let index = 0; index < items.length; index++) {
 			try {
 				const company =
-					authentication === 'oAuth2' ? (this.getNodeParameter('company', index, '') as string) : '';
+					authentication === 'oAuth2'
+						? (this.getNodeParameter('company', index, '') as string)
+						: '';
 
 				returnData.push(
 					...(await runOperation(this, { authentication, company, index }, resource, operation)),
 				);
 			} catch (error) {
 				if (this.continueOnFail()) {
-					returnData.push({ json: { error: (error as Error).message }, pairedItem: { item: index } });
+					returnData.push({
+						json: { error: (error as Error).message },
+						pairedItem: { item: index },
+					});
 
 					continue;
 				}

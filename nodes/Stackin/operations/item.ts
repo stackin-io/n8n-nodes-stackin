@@ -2,7 +2,7 @@ import type { IDataObject } from 'n8n-workflow';
 
 import { compact } from '../transport';
 import type { Handler } from './shared';
-import { call, listAll, pathId, single, wrap } from './shared';
+import { call, listAll, parseJson, pathId, single, wrap } from './shared';
 
 const upsert: Handler = async (context, scope) => {
 	const i = scope.index;
@@ -33,9 +33,15 @@ const getAll: Handler = (context, scope) => {
 const update: Handler = async (context, scope) => {
 	const body = compact(context.getNodeParameter('updateFields', scope.index, {}) as IDataObject);
 
-	const response = await call(context, scope, 'PATCH', `/items/${pathId(context, scope, 'itemId')}`, {
-		body,
-	});
+	const response = await call(
+		context,
+		scope,
+		'PATCH',
+		`/items/${pathId(context, scope, 'itemId')}`,
+		{
+			body,
+		},
+	);
 
 	return wrap([response as IDataObject], scope.index);
 };
@@ -46,4 +52,29 @@ const deactivate: Handler = async (context, scope) => {
 	return wrap([{ deactivated: true }], scope.index);
 };
 
-export const itemHandlers: Record<string, Handler> = { upsert, get, getAll, update, deactivate };
+const classify: Handler = async (context, scope) => {
+	const i = scope.index;
+
+	const body = compact({
+		description: context.getNodeParameter('description', i) as string,
+		document_type: context.getNodeParameter('documentType', i) as string,
+		recipient_state: context.getNodeParameter('recipientState', i, '') as string,
+		answers: parseJson(
+			context,
+			context.getNodeParameter('answersJson', i, ''),
+			i,
+			'Answers (JSON)',
+		),
+	});
+
+	return wrap([(await call(context, scope, 'POST', '/ai/classify', { body })) as IDataObject], i);
+};
+
+export const itemHandlers: Record<string, Handler> = {
+	upsert,
+	get,
+	getAll,
+	update,
+	deactivate,
+	classify,
+};

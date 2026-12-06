@@ -55,7 +55,7 @@ export class StackinOAuth2Api implements ICredentialType {
 			displayName: 'Scope',
 			name: 'scope',
 			type: 'hidden',
-			default: 'invoice:read invoice:issue invoice:write invoice:cancel webhook:manage',
+			default: 'invoice:read invoice:issue invoice:write invoice:cancel webhook:manage company:write',
 		},
 		{
 			displayName: 'Auth URI Query Parameters',

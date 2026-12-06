@@ -1,0 +1,224 @@
+{
+  "name": "Look up a taxpayer, a city and a fiscal code",
+  "nodes": [
+    {
+      "id": "t",
+      "name": "Manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "taxpayer",
+      "name": "Taxpayer",
+      "type": "n8n-nodes-stackin.stackin",
+      "typeVersion": 1,
+      "position": [
+        300,
+        0
+      ],
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "reference",
+        "operation": "getTaxpayer",
+        "taxId": "00000000000191"
+      },
+      "credentials": {
+        "stackinOAuth2Api": {
+          "id": "",
+          "name": "Stackin account"
+        }
+      }
+    },
+    {
+      "id": "cities",
+      "name": "Cities",
+      "type": "n8n-nodes-stackin.stackin",
+      "typeVersion": 1,
+      "position": [
+        600,
+        0
+      ],
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "reference",
+        "operation": "searchCities",
+        "name": "Florianopolis",
+        "state": "SC"
+      },
+      "credentials": {
+        "stackinOAuth2Api": {
+          "id": "",
+          "name": "Stackin account"
+        }
+      }
+    },
+    {
+      "id": "fiscal-search",
+      "name": "Fiscal search",
+      "type": "n8n-nodes-stackin.stackin",
+      "typeVersion": 1,
+      "position": [
+        900,
+        0
+      ],
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "reference",
+        "operation": "searchFiscalCodes",
+        "kind": "ncm",
+        "search": "2203",
+        "limit": 5
+      },
+      "credentials": {
+        "stackinOAuth2Api": {
+          "id": "",
+          "name": "Stackin account"
+        }
+      }
+    },
+    {
+      "id": "fiscal-get",
+      "name": "Fiscal get",
+      "type": "n8n-nodes-stackin.stackin",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "reference",
+        "operation": "getFiscalCode",
+        "kind": "ncm",
+        "code": "22030000"
+      },
+      "credentials": {
+        "stackinOAuth2Api": {
+          "id": "",
+          "name": "Stackin account"
+        }
+      }
+    },
+    {
+      "id": "nbs",
+      "name": "NBS",
+      "type": "n8n-nodes-stackin.stackin",
+      "typeVersion": 1,
+      "position": [
+        1500,
+        0
+      ],
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "reference",
+        "operation": "suggestNbs",
+        "serviceCode": "010101"
+      },
+      "credentials": {
+        "stackinOAuth2Api": {
+          "id": "",
+          "name": "Stackin account"
+        }
+      }
+    },
+    {
+      "id": "ibs-cbs",
+      "name": "IBS CBS",
+      "type": "n8n-nodes-stackin.stackin",
+      "typeVersion": 1,
+      "position": [
+        1800,
+        0
+      ],
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "reference",
+        "operation": "calculateIbsCbs",
+        "documentType": "nfe",
+        "operationDate": "2026-12-06",
+        "itemsJson": "[{\"cst\":\"000\",\"classification\":\"000001\",\"amount\":100}]",
+        "ratesJson": "{\"rate_state\":0.1,\"rate_city\":0,\"rate_federal\":0.9}"
+      },
+      "credentials": {
+        "stackinOAuth2Api": {
+          "id": "",
+          "name": "Stackin account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Manual": {
+      "main": [
+        [
+          {
+            "node": "Taxpayer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Taxpayer": {
+      "main": [
+        [
+          {
+            "node": "Cities",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cities": {
+      "main": [
+        [
+          {
+            "node": "Fiscal search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fiscal search": {
+      "main": [
+        [
+          {
+            "node": "Fiscal get",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fiscal get": {
+      "main": [
+        [
+          {
+            "node": "NBS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "NBS": {
+      "main": [
+        [
+          {
+            "node": "IBS CBS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {}
+}
