@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-stackin",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "n8n nodes for Stackin: issue, consult and cancel Brazilian NFS-e and NF-e, manage clients and items, and start workflows from invoice events",
   "license": "MIT",
   "homepage": "https://github.com/stackin-io/n8n-nodes-stackin",
