@@ -37,4 +37,15 @@ describe('StackinOAuth2Api', () => {
 		expect(defaults.authUrl).toBe('https://api.stackin.io/oauth/authorize');
 		expect(defaults.accessTokenUrl).toBe('https://api.stackin.io/oauth/token');
 	});
+
+	it('asks for every scope the operations need, company update included', () => {
+		expect(String(defaults.scope).split(' ').sort()).toEqual([
+			'company:write',
+			'invoice:cancel',
+			'invoice:issue',
+			'invoice:read',
+			'invoice:write',
+			'webhook:manage',
+		]);
+	});
 });

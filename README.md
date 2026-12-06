@@ -36,7 +36,7 @@ Create the company and send its A1 certificate in the [Stackin dashboard](https:
 
 ### Stackin OAuth2 API (default)
 
-Click **Connect**, sign in to Stackin, choose the company or companies and the environment, and approve. n8n registers itself with Stackin, so there is no client ID or secret to copy. The connection asks for `invoice:read`, `invoice:issue`, `invoice:write`, `invoice:cancel` and `webhook:manage`.
+Click **Connect**, sign in to Stackin, choose the company or companies and the environment, and approve. n8n registers itself with Stackin, so there is no client ID or secret to copy. The connection asks for `invoice:read`, `invoice:issue`, `invoice:write`, `invoice:cancel`, `webhook:manage` and `company:write`.
 
 - **Homologation and production are two connections.** The environment is the one you approved.
 - When the connection covers more than one company, pick the company in the node's **Company** parameter. With a single company, leave it on the default.
