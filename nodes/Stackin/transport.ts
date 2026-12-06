@@ -64,16 +64,35 @@ export function compact(source: IDataObject): IDataObject {
 	return result;
 }
 
-function detailOf(error: unknown): { message: string; description?: string } {
-	const response = (error as { response?: { body?: unknown } })?.response;
-	const body = (response?.body ?? (error as { cause?: { response?: { body?: unknown } } })?.cause?.response?.body) as
+function bodyOf(error: unknown): IDataObject | string | undefined {
+	const source = error as {
+		context?: { data?: unknown };
+		response?: { body?: unknown; data?: unknown };
+		cause?: { response?: { body?: unknown; data?: unknown } };
+	};
+
+	const candidates = [
+		source?.context?.data,
+		source?.response?.body,
+		source?.response?.data,
+		source?.cause?.response?.body,
+		source?.cause?.response?.data,
+	];
+
+	return candidates.find((candidate) => candidate !== undefined && candidate !== null) as
 		| IDataObject
 		| string
 		| undefined;
+}
+
+export function detailOf(error: unknown): { message: string; description?: string } {
+	const body = bodyOf(error);
 	const detail = typeof body === 'object' && body !== null ? body.detail : body;
 
 	if (typeof detail === 'string' && detail !== '') {
-		return { message: detail };
+		const code = typeof body === 'object' && body !== null ? body.code : undefined;
+
+		return { message: detail, description: code ? `Stackin code: ${String(code)}` : undefined };
 	}
 
 	if (Array.isArray(detail) && detail.length > 0) {
