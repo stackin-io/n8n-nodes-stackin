@@ -179,11 +179,13 @@ export async function stackinRequest(
 	} catch (error) {
 		const { message, description } = detailOf(error);
 
-		throw new NodeApiError(this.getNode(), error as JsonObject, {
-			message,
-			description,
-			itemIndex: request.itemIndex,
-		});
+		const source = error as { httpCode?: string; context?: IDataObject };
+
+		throw new NodeApiError(
+			this.getNode(),
+			{ message, httpCode: source.httpCode, context: source.context } as JsonObject,
+			{ message, description, itemIndex: request.itemIndex },
+		);
 	}
 }
 

@@ -156,6 +156,33 @@ describe('stackinRequest', () => {
 	});
 });
 
+describe('stackinRequest with an n8n-wrapped failure', () => {
+	it('replaces the generic status text with the API reason', async () => {
+		const node = {
+			name: 'Stackin',
+			type: 'stackin',
+			typeVersion: 1,
+			position: [0, 0] as [number, number],
+			parameters: {},
+			id: '1',
+		};
+		const { context } = fakeLoadContext({}, () => {
+			const wrapped = new NodeApiError(node, { message: 'Request failed', httpCode: '404' });
+
+			wrapped.context = { data: { detail: 'Invoice not found.' } };
+
+			throw wrapped;
+		});
+
+		const failure = await stackinRequest
+			.call(context, { method: 'GET', path: '/x', authentication: 'oAuth2' })
+			.catch((error: unknown) => error);
+
+		expect((failure as NodeApiError).message).toBe('Invoice not found.');
+		expect((failure as NodeApiError).httpCode).toBe('404');
+	});
+});
+
 describe('stackinList', () => {
 	const request = { method: 'GET' as const, path: '/x', authentication: 'oAuth2' };
 
