@@ -1,6 +1,8 @@
 import type { IDataObject, ILoadOptionsFunctions, INodePropertyOptions } from 'n8n-workflow';
 
-import { stackinRequest } from './transport';
+import { stackinList, stackinRequest } from './transport';
+
+const MAX_OPTIONS = 1000;
 
 const NONE: INodePropertyOptions = { name: 'None', value: '' };
 
@@ -16,14 +18,14 @@ async function listOptions(
 	path: string,
 	label: (row: IDataObject) => string,
 ): Promise<INodePropertyOptions[]> {
-	const response = (await stackinRequest.call(context, {
-		method: 'GET',
-		path,
-		qs: { limit: 100, is_active: true },
-		...scopeOf(context),
-	})) as { data?: IDataObject[] };
+	const rows = await stackinList.call(
+		context,
+		{ method: 'GET', path, qs: { is_active: true }, ...scopeOf(context) },
+		false,
+		MAX_OPTIONS,
+	);
 
-	return (response.data ?? []).map((row) => ({ name: label(row), value: String(row.id) }));
+	return rows.map((row) => ({ name: label(row), value: String(row.id) }));
 }
 
 const clientLabel = (row: IDataObject): string =>
