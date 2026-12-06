@@ -11,6 +11,7 @@ import { companyDescription } from './descriptions/CompanyDescription';
 import { invalidationDescription } from './descriptions/InvalidationDescription';
 import { invoiceDescription } from './descriptions/InvoiceDescription';
 import { itemDescription } from './descriptions/ItemDescription';
+import { receivedInvoiceDescription } from './descriptions/ReceivedInvoiceDescription';
 import { authenticationProperties } from './descriptions/shared';
 import {
 	getClients,
@@ -59,6 +60,7 @@ export class Stackin implements INodeType {
 					{ name: 'Invoice', value: 'invoice' },
 					{ name: 'Item', value: 'item' },
 					{ name: 'Numbering Invalidation', value: 'invalidation' },
+					{ name: 'Received Invoice', value: 'receivedInvoice' },
 				],
 				default: 'invoice',
 			},
@@ -67,6 +69,7 @@ export class Stackin implements INodeType {
 			...itemDescription,
 			...companyDescription,
 			...invalidationDescription,
+			...receivedInvoiceDescription,
 		],
 	};
 

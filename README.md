@@ -84,6 +84,15 @@ Get returns the company the credential reaches.
 
 Create reports a never-used NF-e numbering range (series, first and last number, and a reason of 15 to 255 characters) to the authorizer. Get Many lists the invalidated ranges of the company.
 
+### Received Invoice
+
+| Operation | What it does |
+|---|---|
+| Get Many | Lists the documents suppliers issued against the company |
+| Sync | Asks the SEFAZ for the documents that are new since the last read |
+| Get XML | Downloads the XML of a received invoice as binary data |
+| Manifest | Sends the recipient answer to a received NF-e: Confirmation of the Operation, Awareness of the Operation, Unknown Operation or Operation Not Performed. Only Operation Not Performed takes a **Reason** |
+
 Every **Get Many** operation has **Return All** and **Limit**, and returns a short version of each record when **Simplify** is on.
 
 ## Stackin Trigger

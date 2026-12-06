@@ -6,6 +6,7 @@ import { companyHandlers } from './company';
 import { invalidationHandlers } from './invalidation';
 import { invoiceHandlers } from './invoice';
 import { itemHandlers } from './item';
+import { receivedInvoiceHandlers } from './receivedInvoice';
 import type { Handler, Scope } from './shared';
 
 const HANDLERS: Record<string, Record<string, Handler>> = {
@@ -14,6 +15,7 @@ const HANDLERS: Record<string, Record<string, Handler>> = {
 	item: itemHandlers,
 	company: companyHandlers,
 	invalidation: invalidationHandlers,
+	receivedInvoice: receivedInvoiceHandlers,
 };
 
 function own<T>(table: Record<string, T>, key: string): T | undefined {
