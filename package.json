@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-stackin",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "n8n community node for stackin — issue, consult and cancel Brazilian fiscal documents (NF-e, NFS-e), manage clients and items, and start workflows from invoice events. No certificates, XML or SOAP.",
   "license": "MIT",
   "homepage": "https://docs.stackin.io",

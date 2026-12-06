@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.1.1 — 2026-12-06
+
+### Build
+- **package:** keep the README logo and the build cache out of the npm package (#13)
+
+### Chores
+- **package:** add the SEO metadata of the SDK repos to package.json and the README (#15)
+
 ## v0.1.0 — 2026-12-06
 
 ### Features
