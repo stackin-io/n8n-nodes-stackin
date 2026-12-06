@@ -8,6 +8,7 @@ import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workf
 
 import { clientDescription } from './descriptions/ClientDescription';
 import { companyDescription } from './descriptions/CompanyDescription';
+import { invalidationDescription } from './descriptions/InvalidationDescription';
 import { invoiceDescription } from './descriptions/InvoiceDescription';
 import { itemDescription } from './descriptions/ItemDescription';
 import { authenticationProperties } from './descriptions/shared';
@@ -57,6 +58,7 @@ export class Stackin implements INodeType {
 					{ name: 'Company', value: 'company' },
 					{ name: 'Invoice', value: 'invoice' },
 					{ name: 'Item', value: 'item' },
+					{ name: 'Numbering Invalidation', value: 'invalidation' },
 				],
 				default: 'invoice',
 			},
@@ -64,6 +66,7 @@ export class Stackin implements INodeType {
 			...clientDescription,
 			...itemDescription,
 			...companyDescription,
+			...invalidationDescription,
 		],
 	};
 

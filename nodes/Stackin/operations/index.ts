@@ -3,6 +3,7 @@ import { NodeOperationError } from 'n8n-workflow';
 
 import { clientHandlers } from './client';
 import { companyHandlers } from './company';
+import { invalidationHandlers } from './invalidation';
 import { invoiceHandlers } from './invoice';
 import { itemHandlers } from './item';
 import type { Handler, Scope } from './shared';
@@ -12,6 +13,7 @@ const HANDLERS: Record<string, Record<string, Handler>> = {
 	client: clientHandlers,
 	item: itemHandlers,
 	company: companyHandlers,
+	invalidation: invalidationHandlers,
 };
 
 function own<T>(table: Record<string, T>, key: string): T | undefined {

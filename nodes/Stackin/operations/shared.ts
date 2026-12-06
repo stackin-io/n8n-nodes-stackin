@@ -128,7 +128,9 @@ export async function listAll(
 		limit,
 	);
 
-	return wrap(simplify ? rows.map((row) => pick(row, SIMPLE_FIELDS[resource])) : rows, scope.index);
+	const fields = SIMPLE_FIELDS[resource];
+
+	return wrap(simplify && fields ? rows.map((row) => pick(row, fields)) : rows, scope.index);
 }
 
 export function single(

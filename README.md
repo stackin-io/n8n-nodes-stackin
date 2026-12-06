@@ -80,6 +80,10 @@ Create or Update, Get, Get Many, Update and Deactivate. A catalog item carries t
 
 Get returns the company the credential reaches.
 
+### Numbering Invalidation
+
+Create reports a never-used NF-e numbering range (series, first and last number, and a reason of 15 to 255 characters) to the authorizer. Get Many lists the invalidated ranges of the company.
+
 Every **Get Many** operation has **Return All** and **Limit**, and returns a short version of each record when **Simplify** is on.
 
 ## Stackin Trigger
