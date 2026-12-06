@@ -5,7 +5,7 @@ stack = "node"
 template = "npm"
 ci = "github"
 language = "node"
-runtime = "nodejs26.x"
+runtime = "nodejs22.x"
 
 [source_host]
 kind = "github"
@@ -20,7 +20,7 @@ name = "npm"
 kind = "npm"
 run_by = "github_actions"
 workflow = "publish.yml"
-package = "@stackin-io/n8n-nodes-stackin"
+package = "n8n-nodes-stackin"
 
 [gitflow.protection]
 enforce = true

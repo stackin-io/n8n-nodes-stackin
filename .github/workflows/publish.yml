@@ -7,7 +7,7 @@ on:
         description: The release to publish (without the v prefix); the workflow runs on its tag
         required: true
       registry:
-        description: Where it goes — the scope the platform deploys to
+        description: Where it goes, the scope the platform deploys to
         required: true
 
 permissions:
@@ -19,9 +19,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actionplatform/ci-github/setup@v1
-      - uses: actionplatform/ci-github/check@v1
-      - uses: actionplatform/ci-github/publish@v1
+      - uses: actions/setup-node@v4
         with:
-          version: ${{ inputs.version }}
-          registry: ${{ inputs.registry }}
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - run: npm install -g npm@latest
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm version "${{ inputs.version }}" --no-git-tag-version --allow-same-version
+      - run: npm run build
+      - run: npm publish --provenance --access public
