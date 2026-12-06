@@ -69,3 +69,26 @@ export async function getItemsRequired(
 ): Promise<INodePropertyOptions[]> {
 	return listOptions(this, '/items', itemLabel);
 }
+
+async function fiscalKinds(context: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+	const country = (context.getCurrentNodeParameter('country') as string) || 'BR';
+
+	const kinds = (await stackinRequest.call(context, {
+		method: 'GET',
+		path: '/fiscal-references/kinds',
+		qs: { country },
+		...scopeOf(context),
+	})) as string[];
+
+	return kinds.map((kind) => ({ name: kind, value: kind }));
+}
+
+export async function getFiscalKinds(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+	return [{ name: 'Any', value: '' }, ...(await fiscalKinds(this))];
+}
+
+export async function getFiscalKindsRequired(
+	this: ILoadOptionsFunctions,
+): Promise<INodePropertyOptions[]> {
+	return fiscalKinds(this);
+}

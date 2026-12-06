@@ -12,11 +12,14 @@ import { invalidationDescription } from './descriptions/InvalidationDescription'
 import { invoiceDescription } from './descriptions/InvoiceDescription';
 import { itemDescription } from './descriptions/ItemDescription';
 import { receivedInvoiceDescription } from './descriptions/ReceivedInvoiceDescription';
+import { referenceDescription } from './descriptions/ReferenceDescription';
 import { authenticationProperties } from './descriptions/shared';
 import {
 	getClients,
 	getClientsRequired,
 	getCompanies,
+	getFiscalKinds,
+	getFiscalKindsRequired,
 	getItems,
 	getItemsRequired,
 } from './loadOptions';
@@ -61,6 +64,7 @@ export class Stackin implements INodeType {
 					{ name: 'Item', value: 'item' },
 					{ name: 'Numbering Invalidation', value: 'invalidation' },
 					{ name: 'Received Invoice', value: 'receivedInvoice' },
+					{ name: 'Reference Data', value: 'reference' },
 				],
 				default: 'invoice',
 			},
@@ -70,11 +74,20 @@ export class Stackin implements INodeType {
 			...companyDescription,
 			...invalidationDescription,
 			...receivedInvoiceDescription,
+			...referenceDescription,
 		],
 	};
 
 	methods = {
-		loadOptions: { getCompanies, getClients, getClientsRequired, getItems, getItemsRequired },
+		loadOptions: {
+			getCompanies,
+			getClients,
+			getClientsRequired,
+			getFiscalKinds,
+			getFiscalKindsRequired,
+			getItems,
+			getItemsRequired,
+		},
 	};
 
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {

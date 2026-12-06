@@ -93,6 +93,17 @@ Create reports a never-used NF-e numbering range (series, first and last number,
 | Get XML | Downloads the XML of a received invoice as binary data |
 | Manifest | Sends the recipient answer to a received NF-e: Confirmation of the Operation, Awareness of the Operation, Unknown Operation or Operation Not Performed. Only Operation Not Performed takes a **Reason** |
 
+### Reference Data
+
+| Operation | What it does |
+|---|---|
+| Get Taxpayer | Looks a taxpayer up by its exact tax ID and country |
+| Get Fiscal Code | Retrieves one code of a classification, such as a CFOP or an NCM |
+| Search Fiscal Codes | Searches a classification by code or description, or pages through all of them |
+| Search Cities | Finds the municipalities whose name starts with a text, with their IBGE code |
+| Suggest NBS | Returns the NBS codes that NFS-e Anexo VIII correlates with a service code |
+| Calculate IBS/CBS | Simulates the NF-e IBS/CBS group of the items given as JSON. Nothing is issued or stored |
+
 Every **Get Many** operation has **Return All** and **Limit**, and returns a short version of each record when **Simplify** is on.
 
 ## Stackin Trigger

@@ -64,7 +64,12 @@ export function wrap(
 	return data.map((json) => ({ json, binary, pairedItem: { item: index } }));
 }
 
-export function parseJson(context: IExecuteFunctions, value: unknown, index: number): IDataObject {
+export function parseJson(
+	context: IExecuteFunctions,
+	value: unknown,
+	index: number,
+	label = 'Additional Body (JSON)',
+): IDataObject {
 	if (value === undefined || value === '') {
 		return {};
 	}
@@ -76,7 +81,7 @@ export function parseJson(context: IExecuteFunctions, value: unknown, index: num
 	try {
 		return JSON.parse(String(value)) as IDataObject;
 	} catch {
-		throw new NodeOperationError(context.getNode(), "'Additional Body (JSON)' is not valid JSON", {
+		throw new NodeOperationError(context.getNode(), `'${label}' is not valid JSON`, {
 			itemIndex: index,
 		});
 	}
