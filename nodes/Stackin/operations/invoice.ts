@@ -27,7 +27,9 @@ function issueBody(context: IExecuteFunctions, i: number): IDataObject {
 		document_type: context.getNodeParameter('documentType', i) as string,
 		client_id: context.getNodeParameter('clientId', i, '') as string,
 		...(context.getNodeParameter('recipient', i, {}) as IDataObject),
-		recipient_address: addressOf(context.getNodeParameter('recipientAddress', i, {}) as IDataObject),
+		recipient_address: addressOf(
+			context.getNodeParameter('recipientAddress', i, {}) as IDataObject,
+		),
 		items: lines,
 		...fields,
 		...parseJson(context, additionalBody, i),

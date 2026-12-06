@@ -100,14 +100,19 @@ export class Stackin implements INodeType {
 		for (let index = 0; index < items.length; index++) {
 			try {
 				const company =
-					authentication === 'oAuth2' ? (this.getNodeParameter('company', index, '') as string) : '';
+					authentication === 'oAuth2'
+						? (this.getNodeParameter('company', index, '') as string)
+						: '';
 
 				returnData.push(
 					...(await runOperation(this, { authentication, company, index }, resource, operation)),
 				);
 			} catch (error) {
 				if (this.continueOnFail()) {
-					returnData.push({ json: { error: (error as Error).message }, pairedItem: { item: index } });
+					returnData.push({
+						json: { error: (error as Error).message },
+						pairedItem: { item: index },
+					});
 
 					continue;
 				}

@@ -191,7 +191,8 @@ export const invoiceDescription: INodeProperties[] = [
 						type: 'number',
 						typeOptions: { numberPrecision: 2 },
 						default: 0,
-						description: 'Gross total of the line in BRL. Leave at 0 to use unit price and quantity.',
+						description:
+							'Gross total of the line in BRL. Leave at 0 to use unit price and quantity.',
 					},
 					{
 						displayName: 'Catalog Item Name or ID',
@@ -311,7 +312,13 @@ export const invoiceDescription: INodeProperties[] = [
 		type: 'options',
 		required: true,
 		displayOptions: { show: { resource: ['invoice'], operation: ['correct'] } },
-		options: [{ name: 'Goods', value: 'nfe', description: 'NF-e, the only document with a correction letter' }],
+		options: [
+			{
+				name: 'Goods',
+				value: 'nfe',
+				description: 'NF-e, the only document with a correction letter',
+			},
+		],
 		default: 'nfe',
 	},
 	{

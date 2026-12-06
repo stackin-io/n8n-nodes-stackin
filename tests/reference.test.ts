@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { runOperation } from '../nodes/Stackin/operations';
-import { fakeContext } from './context';
-
-const oauth = { authentication: 'oAuth2', company: 'company-1', index: 0 };
-const base = 'https://api.stackin.io/api/v1';
+import { BASE, fakeContext, OAUTH } from './context';
 
 describe('reference getTaxpayer', () => {
 	it('looks the taxpayer up with the country', async () => {
@@ -13,10 +10,10 @@ describe('reference getTaxpayer', () => {
 			name: 'Acme',
 		}));
 
-		const output = await runOperation(context, oauth, 'reference', 'getTaxpayer');
+		const output = await runOperation(context, OAUTH, 'reference', 'getTaxpayer');
 
 		expect(calls[0].options.method).toBe('GET');
-		expect(calls[0].options.url).toBe(`${base}/taxpayers/12.345.678%2F0001-95`);
+		expect(calls[0].options.url).toBe(`${BASE}/taxpayers/12.345.678%2F0001-95`);
 		expect(calls[0].options.qs).toEqual({ country: 'BR' });
 		expect(calls[0].options.headers).toEqual({ 'x-stackin-company': 'company-1' });
 		expect(output[0].json).toEqual({ tax_id: '12345678000195', name: 'Acme' });
@@ -25,7 +22,7 @@ describe('reference getTaxpayer', () => {
 	it('defaults the country to BR', async () => {
 		const { context, calls } = fakeContext({ taxId: '1' }, () => ({}));
 
-		await runOperation(context, oauth, 'reference', 'getTaxpayer');
+		await runOperation(context, OAUTH, 'reference', 'getTaxpayer');
 
 		expect(calls[0].options.qs).toEqual({ country: 'BR' });
 	});
@@ -37,9 +34,9 @@ describe('reference getFiscalCode', () => {
 			code: '5102',
 		}));
 
-		const output = await runOperation(context, oauth, 'reference', 'getFiscalCode');
+		const output = await runOperation(context, OAUTH, 'reference', 'getFiscalCode');
 
-		expect(calls[0].options.url).toBe(`${base}/fiscal-references/cfop/5102`);
+		expect(calls[0].options.url).toBe(`${BASE}/fiscal-references/cfop/5102`);
 		expect(calls[0].options.qs).toEqual({ country: 'BR' });
 		expect(output[0].json).toEqual({ code: '5102' });
 	});
@@ -56,10 +53,16 @@ describe('reference searchFiscalCodes', () => {
 			() => pages.shift(),
 		);
 
-		const output = await runOperation(context, oauth, 'reference', 'searchFiscalCodes');
+		const output = await runOperation(context, OAUTH, 'reference', 'searchFiscalCodes');
 
-		expect(calls[0].options.url).toBe(`${base}/fiscal-references`);
-		expect(calls[0].options.qs).toEqual({ kind: 'ncm', search: 'pen', country: 'BR', offset: 0, limit: 100 });
+		expect(calls[0].options.url).toBe(`${BASE}/fiscal-references`);
+		expect(calls[0].options.qs).toEqual({
+			kind: 'ncm',
+			search: 'pen',
+			country: 'BR',
+			offset: 0,
+			limit: 100,
+		});
 		expect(calls[1].options.qs).toMatchObject({ offset: 100 });
 		expect(output.map((item) => item.json.code)).toEqual(['1', '2']);
 	});
@@ -70,7 +73,7 @@ describe('reference searchFiscalCodes', () => {
 			() => ({ data: [], has_more: false }),
 		);
 
-		await runOperation(context, oauth, 'reference', 'searchFiscalCodes');
+		await runOperation(context, OAUTH, 'reference', 'searchFiscalCodes');
 
 		expect(calls[0].options.qs).toEqual({ country: 'BR', offset: 0, limit: 5 });
 	});
@@ -83,9 +86,9 @@ describe('reference searchCities', () => {
 			{ name: 'Sao Caetano', ibge_code: '3548807' },
 		]);
 
-		const output = await runOperation(context, oauth, 'reference', 'searchCities');
+		const output = await runOperation(context, OAUTH, 'reference', 'searchCities');
 
-		expect(calls[0].options.url).toBe(`${base}/cities`);
+		expect(calls[0].options.url).toBe(`${BASE}/cities`);
 		expect(calls[0].options.qs).toEqual({ name: 'Sao', state: 'SP', country: 'BR' });
 		expect(output.map((item) => item.json.name)).toEqual(['Sao Paulo', 'Sao Caetano']);
 	});
@@ -93,7 +96,7 @@ describe('reference searchCities', () => {
 	it('omits an empty state', async () => {
 		const { context, calls } = fakeContext({ name: 'Sao', state: '' }, () => []);
 
-		await runOperation(context, oauth, 'reference', 'searchCities');
+		await runOperation(context, OAUTH, 'reference', 'searchCities');
 
 		expect(calls[0].options.qs).toEqual({ name: 'Sao', country: 'BR' });
 	});
@@ -106,10 +109,10 @@ describe('reference suggestNbs', () => {
 			suggestions: [],
 		}));
 
-		const output = await runOperation(context, oauth, 'reference', 'suggestNbs');
+		const output = await runOperation(context, OAUTH, 'reference', 'suggestNbs');
 
 		expect(calls[0].options.method).toBe('GET');
-		expect(calls[0].options.url).toBe(`${base}/service-codes/1.07/nbs`);
+		expect(calls[0].options.url).toBe(`${BASE}/service-codes/1.07/nbs`);
 		expect(output[0].json).toEqual({ service_code: '010700', suggestions: [] });
 	});
 });
@@ -126,10 +129,10 @@ describe('reference calculateIbsCbs', () => {
 			() => ({ simulated: true }),
 		);
 
-		const output = await runOperation(context, oauth, 'reference', 'calculateIbsCbs');
+		const output = await runOperation(context, OAUTH, 'reference', 'calculateIbsCbs');
 
 		expect(calls[0].options.method).toBe('POST');
-		expect(calls[0].options.url).toBe(`${base}/ibs-cbs/calculate`);
+		expect(calls[0].options.url).toBe(`${BASE}/ibs-cbs/calculate`);
 		expect(calls[0].options.body).toEqual({
 			document_type: 'nfe',
 			operation_date: '2027-01-10',
@@ -141,11 +144,16 @@ describe('reference calculateIbsCbs', () => {
 
 	it('accepts items already parsed and leaves out empty rates', async () => {
 		const { context, calls } = fakeContext(
-			{ documentType: 'nfse', operationDate: '2026-05-01', itemsJson: [{ amount: 1 }], ratesJson: '' },
+			{
+				documentType: 'nfse',
+				operationDate: '2026-05-01',
+				itemsJson: [{ amount: 1 }],
+				ratesJson: '',
+			},
 			() => ({}),
 		);
 
-		await runOperation(context, oauth, 'reference', 'calculateIbsCbs');
+		await runOperation(context, OAUTH, 'reference', 'calculateIbsCbs');
 
 		expect(calls[0].options.body).toEqual({
 			document_type: 'nfse',
@@ -160,7 +168,7 @@ describe('reference calculateIbsCbs', () => {
 			() => ({}),
 		);
 
-		await expect(runOperation(context, oauth, 'reference', 'calculateIbsCbs')).rejects.toThrow(
+		await expect(runOperation(context, OAUTH, 'reference', 'calculateIbsCbs')).rejects.toThrow(
 			"'Items (JSON)' is not valid JSON",
 		);
 		expect(calls).toHaveLength(0);
@@ -172,7 +180,7 @@ describe('reference calculateIbsCbs', () => {
 			() => ({}),
 		);
 
-		await expect(runOperation(context, oauth, 'reference', 'calculateIbsCbs')).rejects.toThrow(
+		await expect(runOperation(context, OAUTH, 'reference', 'calculateIbsCbs')).rejects.toThrow(
 			"'Rates (JSON)' is not valid JSON",
 		);
 	});

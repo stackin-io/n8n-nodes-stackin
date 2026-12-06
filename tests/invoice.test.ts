@@ -1,22 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
 import { runOperation } from '../nodes/Stackin/operations';
-import { fakeContext } from './context';
-
-const oauth = { authentication: 'oAuth2', company: 'company-1', index: 0 };
-const base = 'https://api.stackin.io/api/v1';
+import { API_KEY, BASE, fakeContext, OAUTH } from './context';
 
 describe('invoice get', () => {
 	it('reads the invoice by access key and unwraps the result', async () => {
-		const { context, calls } = fakeContext(
-			{ accessKey: 'KEY 1', documentType: 'nfse' },
-			() => ({ result: { access_key: 'KEY 1', status: 'authorized' } }),
-		);
+		const { context, calls } = fakeContext({ accessKey: 'KEY 1', documentType: 'nfse' }, () => ({
+			result: { access_key: 'KEY 1', status: 'authorized' },
+		}));
 
-		const output = await runOperation(context, oauth, 'invoice', 'get');
+		const output = await runOperation(context, OAUTH, 'invoice', 'get');
 
 		expect(calls[0].options.method).toBe('GET');
-		expect(calls[0].options.url).toBe(`${base}/invoices/KEY%201`);
+		expect(calls[0].options.url).toBe(`${BASE}/invoices/KEY%201`);
 		expect(calls[0].options.qs).toEqual({ document_type: 'nfse' });
 		expect(calls[0].options.headers).toEqual({ 'x-stackin-company': 'company-1' });
 		expect(output[0].json).toEqual({ access_key: 'KEY 1', status: 'authorized' });
@@ -36,10 +32,10 @@ describe('invoice cancel', () => {
 			() => ({ result: { status: 'cancelled' } }),
 		);
 
-		const output = await runOperation(context, oauth, 'invoice', 'cancel');
+		const output = await runOperation(context, OAUTH, 'invoice', 'cancel');
 
 		expect(calls[0].options.method).toBe('POST');
-		expect(calls[0].options.url).toBe(`${base}/invoices/KEY1/cancel`);
+		expect(calls[0].options.url).toBe(`${BASE}/invoices/KEY1/cancel`);
 		expect(calls[0].options.body).toEqual({
 			document_type: 'nfe',
 			reason: 'Order cancelled by the customer',
@@ -55,14 +51,18 @@ describe('invoice cancel', () => {
 describe('invoice correct', () => {
 	it('posts the correction letter for the access key', async () => {
 		const { context, calls } = fakeContext(
-			{ accessKey: 'KEY1', documentType: 'nfe', correction: 'Fix the carrier name in the transport' },
+			{
+				accessKey: 'KEY1',
+				documentType: 'nfe',
+				correction: 'Fix the carrier name in the transport',
+			},
 			() => ({ status: 'registered' }),
 		);
 
-		const output = await runOperation(context, oauth, 'invoice', 'correct');
+		const output = await runOperation(context, OAUTH, 'invoice', 'correct');
 
 		expect(calls[0].options.method).toBe('POST');
-		expect(calls[0].options.url).toBe(`${base}/invoices/KEY1/correction`);
+		expect(calls[0].options.url).toBe(`${BASE}/invoices/KEY1/correction`);
 		expect(calls[0].options.body).toEqual({
 			document_type: 'nfe',
 			correction: 'Fix the carrier name in the transport',
@@ -79,10 +79,10 @@ describe('invoice reissue', () => {
 			() => ({ id: 'inv-1', status: 'processing' }),
 		);
 
-		const output = await runOperation(context, oauth, 'invoice', 'reissue');
+		const output = await runOperation(context, OAUTH, 'invoice', 'reissue');
 
 		expect(calls[0].options.method).toBe('POST');
-		expect(calls[0].options.url).toBe(`${base}/invoices/inv-1/reissue`);
+		expect(calls[0].options.url).toBe(`${BASE}/invoices/inv-1/reissue`);
 		expect(calls[0].options.body).toBeUndefined();
 		expect(calls[0].options.headers).toEqual({
 			'x-stackin-company': 'company-1',
@@ -94,7 +94,7 @@ describe('invoice reissue', () => {
 	it('sends no idempotency header when the key is empty', async () => {
 		const { context, calls } = fakeContext({ invoiceId: 'inv-1', idempotencyKey: '' }, () => ({}));
 
-		await runOperation(context, { ...oauth, authentication: 'apiKey', company: '' }, 'invoice', 'reissue');
+		await runOperation(context, API_KEY, 'invoice', 'reissue');
 
 		expect(calls[0].options.headers).toEqual({});
 	});
@@ -114,10 +114,10 @@ describe('invoice validate', () => {
 			() => ({ valid: true, warnings: [{ code: 'IBS_CBS_RECOMMENDED' }] }),
 		);
 
-		const output = await runOperation(context, oauth, 'invoice', 'validate');
+		const output = await runOperation(context, OAUTH, 'invoice', 'validate');
 
 		expect(calls[0].options.method).toBe('POST');
-		expect(calls[0].options.url).toBe(`${base}/invoices/validate`);
+		expect(calls[0].options.url).toBe(`${BASE}/invoices/validate`);
 		expect(calls[0].options.headers).toEqual({ 'x-stackin-company': 'company-1' });
 		expect(calls[0].options.body).toEqual({
 			document_type: 'nfse',
@@ -135,7 +135,7 @@ describe('invoice validate', () => {
 			() => ({}),
 		);
 
-		await expect(runOperation(context, oauth, 'invoice', 'validate')).rejects.toThrow(
+		await expect(runOperation(context, OAUTH, 'invoice', 'validate')).rejects.toThrow(
 			'not valid JSON',
 		);
 		expect(calls).toHaveLength(0);
@@ -150,10 +150,10 @@ describe('invoice explainRejection', () => {
 			message: 'Refused',
 		}));
 
-		const output = await runOperation(context, oauth, 'invoice', 'explainRejection');
+		const output = await runOperation(context, OAUTH, 'invoice', 'explainRejection');
 
 		expect(calls[0].options.method).toBe('GET');
-		expect(calls[0].options.url).toBe(`${base}/invoices/inv%201/rejection`);
+		expect(calls[0].options.url).toBe(`${BASE}/invoices/inv%201/rejection`);
 		expect(output[0].json).toEqual({ id: 'inv 1', status: 'known', message: 'Refused' });
 	});
 });
@@ -165,10 +165,10 @@ describe('invoice getSubmissions', () => {
 			{ id: 's2', status_code: '100' },
 		]);
 
-		const output = await runOperation(context, oauth, 'invoice', 'getSubmissions');
+		const output = await runOperation(context, OAUTH, 'invoice', 'getSubmissions');
 
 		expect(calls[0].options.method).toBe('GET');
-		expect(calls[0].options.url).toBe(`${base}/invoices/inv-1/submissions`);
+		expect(calls[0].options.url).toBe(`${BASE}/invoices/inv-1/submissions`);
 		expect(output.map((item) => item.json.id)).toEqual(['s1', 's2']);
 		expect(output.map((item) => item.pairedItem)).toEqual([{ item: 0 }, { item: 0 }]);
 	});
@@ -178,10 +178,10 @@ describe('invoice getStats', () => {
 	it('sends the days and returns the stats object', async () => {
 		const { context, calls } = fakeContext({ days: 7 }, () => ({ total: 3, period_days: 7 }));
 
-		const output = await runOperation(context, oauth, 'invoice', 'getStats');
+		const output = await runOperation(context, OAUTH, 'invoice', 'getStats');
 
 		expect(calls[0].options.method).toBe('GET');
-		expect(calls[0].options.url).toBe(`${base}/invoices/stats`);
+		expect(calls[0].options.url).toBe(`${BASE}/invoices/stats`);
 		expect(calls[0].options.qs).toEqual({ days: 7 });
 		expect(output[0].json).toEqual({ total: 3, period_days: 7 });
 	});
@@ -189,8 +189,146 @@ describe('invoice getStats', () => {
 	it('defaults to 30 days', async () => {
 		const { context, calls } = fakeContext({}, () => ({}));
 
-		await runOperation(context, oauth, 'invoice', 'getStats');
+		await runOperation(context, OAUTH, 'invoice', 'getStats');
 
 		expect(calls[0].options.qs).toEqual({ days: 30 });
+	});
+});
+
+describe('invoice issue', () => {
+	it('sends a clean NFS-e body, the idempotency key and the company', async () => {
+		const { context, calls } = fakeContext(
+			{
+				documentType: 'nfse',
+				clientId: '',
+				recipient: { client_name: 'Ana', tax_id: '12345678909' },
+				recipientAddress: {},
+				'lines.line': [{ item_id: 'item-1', amount: 100, quantity: 0, ncm: '' }],
+				additionalFields: { external_reference: 'order-9' },
+				idempotencyKey: 'payment-9',
+			},
+			() => ({ result: { access_key: 'KEY', status: 'authorized' }, warnings: [] }),
+		);
+
+		const output = await runOperation(context, OAUTH, 'invoice', 'issue');
+
+		expect(calls).toHaveLength(1);
+		expect(calls[0].credential).toBe('stackinOAuth2Api');
+		expect(calls[0].options.method).toBe('POST');
+		expect(calls[0].options.url).toBe('https://api.stackin.io/api/v1/invoices');
+		expect(calls[0].options.headers).toEqual({
+			'x-stackin-company': 'company-1',
+			'Idempotency-Key': 'payment-9',
+		});
+		expect(calls[0].options.body).toEqual({
+			document_type: 'nfse',
+			client_name: 'Ana',
+			tax_id: '12345678909',
+			items: [{ item_id: 'item-1', amount: 100 }],
+			external_reference: 'order-9',
+		});
+		expect(output[0].json).toEqual({ access_key: 'KEY', status: 'authorized' });
+	});
+
+	it('maps NF-e line fields into the product and merges the additional body', async () => {
+		const { context, calls } = fakeContext(
+			{
+				documentType: 'nfe',
+				recipient: {},
+				recipientAddress: { address: { street: 'Rua A', number: '1', city: 'SP', state: 'SP' } },
+				'lines.line': [
+					{ description: 'Pen', unit_price: 2.5, quantity: 4, ncm: '96081000', cfop: '5102' },
+				],
+				additionalFields: { additionalBody: '{"transport":{"freight_mode":"9"}}' },
+			},
+			() => ({ result: {} }),
+		);
+
+		await runOperation(context, API_KEY, 'invoice', 'issue');
+
+		expect(calls[0].credential).toBe('stackinApi');
+		expect(calls[0].options.headers).toEqual({});
+		expect(calls[0].options.body).toEqual({
+			document_type: 'nfe',
+			recipient_address: { street: 'Rua A', number: '1', city: 'SP', state: 'SP' },
+			items: [
+				{
+					description: 'Pen',
+					unit_price: 2.5,
+					product: { quantity: 4, br: { ncm: '96081000', cfop: '5102' } },
+				},
+			],
+			transport: { freight_mode: '9' },
+		});
+	});
+});
+
+describe('errors', () => {
+	it('turns the API detail into the error message', async () => {
+		const { context } = fakeContext(
+			{ accessKey: 'K', documentType: 'nfse', reason: 'short' },
+			() => {
+				throw Object.assign(new Error('Request failed'), {
+					response: { body: { detail: 'reason must be at least 15 characters' } },
+				});
+			},
+		);
+
+		await expect(runOperation(context, OAUTH, 'invoice', 'cancel')).rejects.toThrow(
+			'reason must be at least 15 characters',
+		);
+	});
+});
+
+describe('pdf', () => {
+	it('returns the document as binary data', async () => {
+		const { context } = fakeContext(
+			{ accessKey: 'KEY1', documentType: 'nfse', binaryPropertyName: 'data' },
+			() => new TextEncoder().encode('%PDF-1.4').buffer,
+		);
+
+		const output = await runOperation(context, OAUTH, 'invoice', 'getPdf');
+
+		expect(output[0].json).toEqual({ access_key: 'KEY1' });
+		expect(output[0].binary?.data).toMatchObject({
+			fileName: 'KEY1.pdf',
+			mimeType: 'application/pdf',
+		});
+	});
+});
+
+describe('invoice getAll', () => {
+	it('lists invoices with the filters, dropping empty ones', async () => {
+		const { context, calls } = fakeContext(
+			{
+				returnAll: false,
+				limit: 2,
+				simplify: true,
+				filters: { document_type: 'nfe', status: '' },
+			},
+			() => ({ data: [{ id: '1', status: 'authorized', hidden: 'x' }], has_more: false }),
+		);
+
+		const output = await runOperation(context, OAUTH, 'invoice', 'getAll');
+
+		expect(calls[0].options.url).toBe(`${BASE}/invoices`);
+		expect(calls[0].options.qs).toEqual({ document_type: 'nfe', offset: 0, limit: 2 });
+		expect(output[0].json).toEqual({ id: '1', status: 'authorized' });
+	});
+});
+
+describe('invoice getPdf', () => {
+	it('requests binary content with the document type', async () => {
+		const { context, calls } = fakeContext(
+			{ accessKey: 'K 1', documentType: 'nfe', binaryPropertyName: 'file' },
+			() => new TextEncoder().encode('%PDF').buffer,
+		);
+
+		const output = await runOperation(context, OAUTH, 'invoice', 'getPdf');
+
+		expect(calls[0].options.url).toBe(`${BASE}/invoices/K%201/pdf`);
+		expect(calls[0].options.qs).toEqual({ document_type: 'nfe' });
+		expect(calls[0].options.encoding).toBe('arraybuffer');
+		expect(output[0].binary?.file).toMatchObject({ fileName: 'K 1.pdf' });
 	});
 });

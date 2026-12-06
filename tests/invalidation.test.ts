@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { runOperation } from '../nodes/Stackin/operations';
-import { fakeContext } from './context';
-
-const oauth = { authentication: 'oAuth2', company: 'company-1', index: 0 };
-const base = 'https://api.stackin.io/api/v1';
+import { BASE, fakeContext, OAUTH } from './context';
 
 describe('invalidation create', () => {
 	it('posts the numbering range and returns the invalidation', async () => {
@@ -13,10 +10,10 @@ describe('invalidation create', () => {
 			() => ({ id: 'inv-1', status: 'registered' }),
 		);
 
-		const output = await runOperation(context, oauth, 'invalidation', 'create');
+		const output = await runOperation(context, OAUTH, 'invalidation', 'create');
 
 		expect(calls[0].options.method).toBe('POST');
-		expect(calls[0].options.url).toBe(`${base}/invoices/invalidations`);
+		expect(calls[0].options.url).toBe(`${BASE}/invoices/invalidations`);
 		expect(calls[0].options.headers).toEqual({ 'x-stackin-company': 'company-1' });
 		expect(calls[0].options.body).toEqual({
 			series: '1',
@@ -36,9 +33,9 @@ describe('invalidation getAll', () => {
 		];
 		const { context, calls } = fakeContext({ returnAll: true }, () => pages.shift());
 
-		const output = await runOperation(context, oauth, 'invalidation', 'getAll');
+		const output = await runOperation(context, OAUTH, 'invalidation', 'getAll');
 
-		expect(calls[0].options.url).toBe(`${base}/invoices/invalidations`);
+		expect(calls[0].options.url).toBe(`${BASE}/invoices/invalidations`);
 		expect(calls.map((call) => (call.options.qs as { offset: number }).offset)).toEqual([0, 100]);
 		expect(output.map((item) => item.json.id)).toEqual(['1', '2']);
 	});

@@ -1,13 +1,13 @@
-import type { IDataObject } from 'n8n-workflow';
+import type { IDataObject, IExecuteFunctions } from 'n8n-workflow';
 
 import { compact } from '../transport';
 import type { Handler } from './shared';
 import { call, listAll, parseJson, wrap } from './shared';
 
-const countryOf = (context: Parameters<Handler>[0], i: number): string =>
+const countryOf = (context: IExecuteFunctions, i: number): string =>
 	(context.getNodeParameter('country', i, 'BR') as string) || 'BR';
 
-const encoded = (context: Parameters<Handler>[0], name: string, i: number): string =>
+const encoded = (context: IExecuteFunctions, name: string, i: number): string =>
 	encodeURIComponent(context.getNodeParameter(name, i) as string);
 
 const getTaxpayer: Handler = async (context, scope) => {

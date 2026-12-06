@@ -26,7 +26,8 @@ export const referenceDescription: INodeProperties[] = [
 			{
 				name: 'Calculate IBS/CBS',
 				value: 'calculateIbsCbs',
-				description: 'Simulate the NF-e IBS/CBS group of a set of items. Nothing is issued or stored.',
+				description:
+					'Simulate the NF-e IBS/CBS group of a set of items. Nothing is issued or stored.',
 				action: 'Calculate IBS CBS',
 			},
 			{
