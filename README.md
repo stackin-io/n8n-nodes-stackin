@@ -17,7 +17,7 @@
 
 # n8n-nodes-stackin
 
-[n8n](https://n8n.io) community nodes for [Stackin](https://stackin.io), the API that issues Brazilian electronic invoices: **NFS-e** for services and **NF-e** for goods. A handful of business fields, nothing about certificates, XML, signing or SOAP: Stackin resolves all of that from the issuer's own configuration.
+[n8n](https://n8n.io) community nodes for [Stackin](https://stackin.io), the API that issues Brazilian electronic invoices (*nota fiscal eletrônica*): **NFS-e** for services and **NF-e** for goods, authorized by the SEFAZ and the city authorities. Automate invoicing from any n8n workflow with a handful of business fields: nothing about certificates, XML, signing or SOAP, because Stackin resolves all of that from the issuer's own configuration.
 
 - **Stackin** node: issue, get, list, cancel and download the PDF of invoices; manage clients and catalog items; read the company.
 - **Stackin Trigger** node: starts a workflow when an invoice is authorized, rejected, cancelled or corrected.
