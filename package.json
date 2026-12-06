@@ -1,18 +1,31 @@
 {
   "name": "n8n-nodes-stackin",
   "version": "0.1.0",
-  "description": "n8n nodes for Stackin: issue, consult and cancel Brazilian NFS-e and NF-e, manage clients and items, and start workflows from invoice events",
+  "description": "n8n community node for stackin — issue, consult and cancel Brazilian fiscal documents (NF-e, NFS-e), manage clients and items, and start workflows from invoice events. No certificates, XML or SOAP.",
   "license": "MIT",
-  "homepage": "https://github.com/stackin-io/n8n-nodes-stackin",
+  "homepage": "https://docs.stackin.io",
   "keywords": [
     "n8n-community-node-package",
     "n8n",
+    "n8n-nodes",
+    "n8n-community-node",
     "stackin",
     "nfe",
+    "nf-e",
     "nfse",
-    "brazil",
+    "nfs-e",
     "invoice",
-    "fiscal"
+    "fiscal",
+    "fatura",
+    "nota-fiscal",
+    "nota-fiscal-eletronica",
+    "sefaz",
+    "brazil",
+    "brasil",
+    "automation",
+    "workflow",
+    "webhook",
+    "api-client"
   ],
   "author": {
     "name": "stackin-io",
@@ -21,6 +34,9 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/stackin-io/n8n-nodes-stackin.git"
+  },
+  "bugs": {
+    "url": "https://github.com/stackin-io/n8n-nodes-stackin/issues"
   },
   "engines": {
     "node": ">=22"
