@@ -1,40 +1,61 @@
 {
-  "name": "@stackin-io/n8n-nodes-stackin",
+  "name": "n8n-nodes-stackin",
   "version": "0.0.0",
-  "description": "",
+  "description": "n8n nodes for Stackin: issue, consult and cancel Brazilian NFS-e and NF-e, manage clients and items, and start workflows from invoice events",
   "license": "MIT",
-  "author": "",
+  "homepage": "https://github.com/stackin-io/n8n-nodes-stackin",
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "stackin",
+    "nfe",
+    "nfse",
+    "brazil",
+    "invoice",
+    "fiscal"
+  ],
+  "author": {
+    "name": "stackin-io",
+    "email": "support@stackin.io"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/stackin-io/n8n-nodes-stackin.git"
   },
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
-  "files": [
-    "dist",
-    "README.md"
-  ],
   "engines": {
     "node": ">=22"
   },
-  "publishConfig": {
-    "access": "public"
-  },
   "scripts": {
-    "build": "tsc -p .code_quality/tsconfig.json",
-    "clean": "rm -rf dist",
-    "lint": "eslint --config .code_quality/.eslintrc.json --no-eslintrc --ext .ts src tests",
-    "format": "prettier --config .code_quality/.prettierrc.json --check \"src/**/*.ts\" \"tests/**/*.ts\"",
-    "format:write": "prettier --config .code_quality/.prettierrc.json --write \"src/**/*.ts\" \"tests/**/*.ts\"",
+    "build": "n8n-node build",
+    "build:watch": "tsc --watch",
+    "dev": "n8n-node dev",
+    "lint": "n8n-node lint",
+    "lint:fix": "n8n-node lint --fix",
     "test": "vitest run"
   },
+  "files": [
+    "dist"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "credentials": [
+      "dist/credentials/StackinOAuth2Api.credentials.js",
+      "dist/credentials/StackinApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/Stackin/Stackin.node.js",
+      "dist/nodes/Stackin/StackinTrigger.node.js"
+    ]
+  },
   "devDependencies": {
-    "@types/node": "^20.11.0",
-    "@typescript-eslint/eslint-plugin": "^7.0.0",
-    "@typescript-eslint/parser": "^7.0.0",
-    "eslint": "^8.57.0",
-    "prettier": "^3.2.0",
-    "typescript": "^5.4.0",
-    "vitest": "^1.4.0"
+    "@n8n/node-cli": "*",
+    "eslint": "9.32.0",
+    "prettier": "3.6.2",
+    "typescript": "5.9.2",
+    "vitest": "^3.2.4"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
   }
 }
