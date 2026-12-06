@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.2.0 — 2026-12-06
+
+### Features
+- cover the rest of the public API and show the API reason on every refusal (#24)
+
+### Bug Fixes
+- dispatch operations through a handler map, keep n8n errors, decode PDF errors, page dropdowns (#22)
+- **transport:** show the API's reason when Stackin refuses a request (#18)
+
+### Chores
+- **package:** add the n8n codex files and pin the CLI and npm versions (#20)
+
 ## v0.1.1 — 2026-12-06
 
 ### Build
