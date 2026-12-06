@@ -1,0 +1,166 @@
+{
+  "name": "Issue an NFS-e and download the PDF",
+  "nodes": [
+    {
+      "id": "t",
+      "name": "Manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "issue",
+      "name": "Issue",
+      "type": "n8n-nodes-stackin.stackin",
+      "typeVersion": 1,
+      "position": [
+        300,
+        0
+      ],
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "invoice",
+        "operation": "issue",
+        "documentType": "nfse",
+        "recipient": {
+          "client_name": "Cliente Teste n8n",
+          "tax_id": "00000000000191"
+        },
+        "lines": {
+          "line": [
+            {
+              "description": "Servico de teste n8n",
+              "quantity": 1,
+              "unit_price": 10
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "stackinOAuth2Api": {
+          "id": "",
+          "name": "Stackin account"
+        }
+      }
+    },
+    {
+      "id": "get",
+      "name": "Get",
+      "type": "n8n-nodes-stackin.stackin",
+      "typeVersion": 1,
+      "position": [
+        900,
+        0
+      ],
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "invoice",
+        "operation": "get",
+        "documentType": "nfse",
+        "accessKey": "={{ $('Issue').first().json.access_key }}"
+      },
+      "credentials": {
+        "stackinOAuth2Api": {
+          "id": "",
+          "name": "Stackin account"
+        }
+      }
+    },
+    {
+      "id": "pdf",
+      "name": "PDF",
+      "type": "n8n-nodes-stackin.stackin",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "invoice",
+        "operation": "getPdf",
+        "documentType": "nfse",
+        "accessKey": "={{ $('Issue').first().json.access_key }}"
+      },
+      "credentials": {
+        "stackinOAuth2Api": {
+          "id": "",
+          "name": "Stackin account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Manual": {
+      "main": [
+        [
+          {
+            "node": "Issue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Issue": {
+      "main": [
+        [
+          {
+            "node": "Issue again same key",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Issue again same key": {
+      "main": [
+        [
+          {
+            "node": "Get",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get": {
+      "main": [
+        [
+          {
+            "node": "PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF": {
+      "main": [
+        [
+          {
+            "node": "Cancel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cancel": {
+      "main": [
+        [
+          {
+            "node": "Get after cancel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {}
+}

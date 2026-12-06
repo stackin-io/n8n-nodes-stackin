@@ -126,6 +126,16 @@ Every delivery is signed. The trigger checks the signature (HMAC-SHA256 over the
 2. **Authorized invoice to the customer.** **Stackin Trigger** (Invoice Authorized), then **Stackin → Invoice → Get PDF**, then an email node that sends the file.
 3. **Rejected invoice to the team.** **Stackin Trigger** (Invoice Rejected), then a chat or email node with the reason from the payload.
 
+Importable workflows, each run end to end against homologation, are in [`examples/`](examples):
+
+| File | What it does |
+|---|---|
+| `issue-nfse-pdf.json` | Issues an NFS-e, consults it and downloads the PDF |
+| `fiscal-lookups.json` | Looks up a taxpayer, a city, fiscal codes, an NBS suggestion and an IBS/CBS calculation |
+| `client-lifecycle.json` | Creates, reads, updates, lists and deactivates a client |
+
+In n8n, open **Workflows → Import from file**, then pick your Stackin credential on each node.
+
 ## Development
 
 ```bash
