@@ -3,9 +3,8 @@ import type {
 	INodeExecutionData,
 	INodeType,
 	INodeTypeDescription,
-	JsonObject,
 } from 'n8n-workflow';
-import { NodeApiError, NodeConnectionTypes } from 'n8n-workflow';
+import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 
 import { clientDescription } from './descriptions/ClientDescription';
 import { companyDescription } from './descriptions/CompanyDescription';
@@ -94,14 +93,18 @@ export class Stackin implements INodeType {
 					continue;
 				}
 
-				throw new NodeApiError(this.getNode(), error as unknown as JsonObject, {
-					itemIndex: index,
-					message: (error as Error).message,
-					description: (error as { description?: string }).description,
-				});
+				throw toNodeError(this, error, index);
 			}
 		}
 
 		return [returnData];
 	}
+}
+
+function toNodeError(context: IExecuteFunctions, error: unknown, itemIndex: number) {
+	if (error instanceof NodeApiError || error instanceof NodeOperationError) {
+		return error;
+	}
+
+	return new NodeOperationError(context.getNode(), error as Error, { itemIndex });
 }
