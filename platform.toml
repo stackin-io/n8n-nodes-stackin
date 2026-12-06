@@ -1,0 +1,26 @@
+[project]
+name = "n8n-nodes-stackin"
+type = "library"
+stack = "node"
+template = "npm"
+ci = "github"
+language = "node"
+runtime = "nodejs26.x"
+
+[source_host]
+kind = "github"
+repo = "stackin-io/n8n-nodes-stackin"
+
+[release]
+strategy = "semver"
+changelog = "conventional"
+
+[[deploy.targets]]
+name = "npm"
+kind = "npm"
+run_by = "github_actions"
+workflow = "publish.yml"
+package = "@stackin-io/n8n-nodes-stackin"
+
+[gitflow.protection]
+enforce = true
