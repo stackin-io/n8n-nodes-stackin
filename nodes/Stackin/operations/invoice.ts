@@ -76,7 +76,7 @@ const correct: Handler = async (context, scope) => {
 		},
 	);
 
-	return wrap([response as IDataObject], i);
+	return wrap([(response as IDataObject).result as IDataObject], i);
 };
 
 const reissue: Handler = async (context, scope) => {

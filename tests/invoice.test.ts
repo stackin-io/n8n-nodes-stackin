@@ -56,7 +56,7 @@ describe('invoice correct', () => {
 				documentType: 'nfe',
 				correction: 'Fix the carrier name in the transport',
 			},
-			() => ({ status: 'registered' }),
+			() => ({ result: { status: 'registered' } }),
 		);
 
 		const output = await runOperation(context, OAUTH, 'invoice', 'correct');

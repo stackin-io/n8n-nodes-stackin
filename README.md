@@ -104,7 +104,7 @@ Create reports a never-used NF-e numbering range (series, first and last number,
 | Suggest NBS | Returns the NBS codes that NFS-e Anexo VIII correlates with a service code |
 | Calculate IBS/CBS | Simulates the NF-e IBS/CBS group of the items given as JSON. Nothing is issued or stored |
 
-Every **Get Many** operation has **Return All** and **Limit**, and returns a short version of each record when **Simplify** is on.
+Every **Get Many** operation has **Return All** and **Limit**. Invoice, Client and Item also have **Simplify**, which returns a short version of each record.
 
 ## Stackin Trigger
 
