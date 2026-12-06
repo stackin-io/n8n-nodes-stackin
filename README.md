@@ -1,33 +1,50 @@
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/stackin-io/n8n-nodes-stackin/main/docs/assets/stackin.png" width="120" />
+
+**Integrate once. Issue everywhere.**
+
+[![n8n](https://img.shields.io/badge/n8n-community%20node-ff6d5a?style=flat-square)](https://docs.n8n.io/integrations/community-nodes/installation/)
+[![Node](https://img.shields.io/badge/node-22-blue?style=flat-square)](package.json)
+[![npm](https://img.shields.io/npm/v/n8n-nodes-stackin?style=flat-square)](https://www.npmjs.com/package/n8n-nodes-stackin)
+[![License](https://img.shields.io/badge/license-MIT-informational?style=flat-square)](LICENSE)
+
+[API Reference](https://docs.stackin.io) · [Stackin](https://stackin.io)
+
+</div>
+
+---
+
 # n8n-nodes-stackin
 
-[n8n](https://n8n.io) community nodes for [Stackin](https://stackin.io), the API that issues Brazilian electronic invoices: **NFS-e** for services and **NF-e** for goods.
+[n8n](https://n8n.io) community nodes for [Stackin](https://stackin.io), the API that issues Brazilian electronic invoices: **NFS-e** for services and **NF-e** for goods. A handful of business fields, nothing about certificates, XML, signing or SOAP: Stackin resolves all of that from the issuer's own configuration.
 
-- **Stackin** node: issue, get, list, cancel and download the PDF of invoices; manage clients and catalog items; read the company and its readiness to issue.
-- **Stackin Trigger** node: start a workflow when an invoice is authorized, rejected, cancelled or corrected.
+- **Stackin** node: issue, get, list, cancel and download the PDF of invoices; manage clients and catalog items; read the company.
+- **Stackin Trigger** node: starts a workflow when an invoice is authorized, rejected, cancelled or corrected.
 
-[Installation](#installation) · [Credentials](#credentials) · [Operations](#operations) · [Stackin Trigger](#stackin-trigger) · [Example workflows](#example-workflows) · [Compatibility](#compatibility)
+## Install
 
-## Installation
+Follow the [community nodes installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) and install the package:
 
-Follow the [community nodes installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) and install the package `n8n-nodes-stackin`.
+```text
+n8n-nodes-stackin
+```
 
 ## Credentials
 
-Create a Stackin account and send the company's A1 certificate in the [Stackin dashboard](https://app.stackin.io). Issuing is free in homologation (test) and is charged per authorized document in production.
-
-Both credentials work with every node. The node's **Authentication** parameter picks one.
+Create the company and send its A1 certificate in the [Stackin dashboard](https://app.stackin.io). The **Authentication** parameter of each node picks the credential.
 
 ### Stackin OAuth2 API (default)
 
-Click **Connect**, sign in to Stackin, choose the company or companies and the environment, and approve. n8n registers itself with Stackin, so there is no client ID or secret to copy. The connection asks for these permissions: `invoice:read`, `invoice:issue`, `invoice:write`, `invoice:cancel` and `webhook:manage`.
+Click **Connect**, sign in to Stackin, choose the company or companies and the environment, and approve. n8n registers itself with Stackin, so there is no client ID or secret to copy. The connection asks for `invoice:read`, `invoice:issue`, `invoice:write`, `invoice:cancel` and `webhook:manage`.
 
 - **Homologation and production are two connections.** The environment is the one you approved.
 - When the connection covers more than one company, pick the company in the node's **Company** parameter. With a single company, leave it on the default.
-- n8n refreshes the access token on its own. If a workflow does not run for more than 30 days, the refresh token expires and the credential needs **Connect** again. Use an API key for workflows that run rarely.
+- n8n renews the access token on its own. If a workflow does not run for more than 30 days, the refresh token expires and the credential needs **Connect** again. For workflows that run rarely, use an API key.
 
 ### Stackin API
 
-Paste an API key created in the Stackin dashboard. A key belongs to one company and one environment (a test key works in homologation, a production key in production) and does not expire. The **Company** parameter does not apply.
+Paste an API key created in the Stackin dashboard. A key belongs to one company and one environment and does not expire, so the **Company** parameter does not apply.
 
 ## Operations
 
@@ -35,19 +52,19 @@ Paste an API key created in the Stackin dashboard. A key belongs to one company 
 
 | Operation | What it does |
 |---|---|
-| Issue | Issues an NFS-e or an NF-e. Takes a saved client or the recipient fields, the lines, and an optional **Idempotency Key** |
+| Issue | Issues an NFS-e or an NF-e from a saved client or the recipient fields, the lines and an optional **Idempotency Key** |
 | Get | Retrieves an invoice by access key |
 | Get Many | Lists invoices, filtered by document type, status or external reference |
 | Cancel | Cancels an authorized invoice with a reason of 15 to 256 characters |
 | Get PDF | Downloads the printed document (DANFE or DANFSe) as binary data |
 
-An NF-e needs an NCM and a CFOP on every line, either from the catalog item or typed on the line, and a complete recipient address. Stackin never infers those codes. Anything the node does not have a field for, such as transport, payments or the `nfse` details, goes in **Additional Fields → Additional Body (JSON)** and is merged into the request; the field names are those of the [Stackin API reference](https://docs.stackin.io).
+An NF-e needs an NCM and a CFOP on every line, from the catalog item or typed on the line, and a complete recipient address. Stackin never infers those codes. Anything the node has no field for, such as transport, payments or the `nfse` details, goes in **Additional Fields → Additional Body (JSON)** and is merged into the request. The field names are those of the [API reference](https://docs.stackin.io).
 
 **Idempotency Key.** Repeating a request with the same key and body returns the first response instead of issuing a second invoice. Keys are kept for 24 hours. Use the ID of the event that started the workflow, such as a payment ID, so a re-run never issues twice.
 
 ### Client
 
-Create, Get, Get Many, Update and Deactivate. Saved clients fill the recipient of an invoice.
+Create, Get, Get Many, Update and Deactivate. A saved client fills the recipient of an invoice.
 
 ### Item
 
@@ -55,13 +72,13 @@ Create or Update, Get, Get Many, Update and Deactivate. A catalog item carries t
 
 ### Company
 
-Get returns the company and whether it is ready to issue (certificate sent, data complete). Run it first in a new workflow.
+Get returns the company the credential reaches.
 
-All **Get Many** operations have **Return All** and **Limit**, and return a short version of each record when **Simplify** is on.
+Every **Get Many** operation has **Return All** and **Limit**, and returns a short version of each record when **Simplify** is on.
 
 ## Stackin Trigger
 
-When the workflow is activated, the trigger registers a webhook in your Stackin account, and removes it when the workflow is deactivated. It starts the workflow on these events:
+When the workflow is activated, the trigger registers a webhook in your Stackin account and removes it when the workflow is deactivated. It starts the workflow on these events:
 
 - Invoice Authorized
 - Invoice Rejected
@@ -75,19 +92,18 @@ Every delivery is signed. The trigger checks the signature (HMAC-SHA256 over the
 
 ## Example workflows
 
-1. **Paid order to NFS-e.** A payment trigger (for example Stripe Trigger), then **Stackin → Invoice → Issue**, with the payment ID as the **Idempotency Key**.
-2. **Authorized invoice to customer.** **Stackin Trigger** (Invoice Authorized), then **Stackin → Invoice → Get PDF**, then an email node that sends the file.
+1. **Paid order to NFS-e.** A payment trigger, such as Stripe Trigger, then **Stackin → Invoice → Issue** with the payment ID as the **Idempotency Key**.
+2. **Authorized invoice to the customer.** **Stackin Trigger** (Invoice Authorized), then **Stackin → Invoice → Get PDF**, then an email node that sends the file.
 3. **Rejected invoice to the team.** **Stackin Trigger** (Invoice Rejected), then a chat or email node with the reason from the payload.
 
-## Compatibility
+## Development
 
-Tested with n8n 2.x on Node.js 22. The package has no runtime dependencies.
+```bash
+nvm use
+npm ci
+npm run lint
+npm test
+npm run build
+```
 
-## Resources
-
-- [Stackin API reference](https://docs.stackin.io)
-- [n8n community nodes documentation](https://docs.n8n.io/integrations/#community-nodes)
-
-## License
-
-[MIT](LICENSE)
+Commit convention lives in [`CONTRIBUTING.md`](CONTRIBUTING.md), not here.
