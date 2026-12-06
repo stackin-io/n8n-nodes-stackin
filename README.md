@@ -78,7 +78,7 @@ Create or Update, Get, Get Many, Update and Deactivate. A catalog item carries t
 
 ### Company
 
-Get returns the company the credential reaches.
+Get returns the company the credential reaches. Get Usage returns the plan behind the company and how much of it is used. Update changes the address, the fiscal fields or the activity check, each given as JSON or a toggle, and sends only the ones you set.
 
 ### Numbering Invalidation
 
