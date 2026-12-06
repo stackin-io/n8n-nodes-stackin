@@ -79,10 +79,30 @@ function bodyOf(error: unknown): IDataObject | string | undefined {
 		source?.cause?.response?.data,
 	];
 
-	return candidates.find((candidate) => candidate !== undefined && candidate !== null) as
-		| IDataObject
-		| string
-		| undefined;
+	const found = candidates.find((candidate) => candidate !== undefined && candidate !== null);
+
+	return decodeBody(found);
+}
+
+function decodeBody(value: unknown): IDataObject | string | undefined {
+	if (value === undefined) return undefined;
+
+	const bytes =
+		value instanceof ArrayBuffer
+			? new Uint8Array(value)
+			: ArrayBuffer.isView(value)
+				? new Uint8Array(value.buffer, value.byteOffset, value.byteLength)
+				: undefined;
+
+	if (!bytes) return value as IDataObject | string;
+
+	const text = new TextDecoder().decode(bytes);
+
+	try {
+		return JSON.parse(text) as IDataObject;
+	} catch {
+		return text;
+	}
 }
 
 export function detailOf(error: unknown): { message: string; description?: string } {
