@@ -135,3 +135,13 @@ describe('pdf', () => {
 		expect(output[0].binary?.data).toMatchObject({ fileName: 'KEY1.pdf', mimeType: 'application/pdf' });
 	});
 });
+
+describe('dispatch', () => {
+it('refuses an operation the resource does not have', async () => {
+	const { context } = fakeContext({}, () => ({}));
+
+	await expect(
+		runOperation(context, { authentication: 'apiKey', company: '', index: 0 }, 'client', 'cancel'),
+	).rejects.toThrow("The operation 'cancel' is not available for the resource 'client'");
+});
+});
