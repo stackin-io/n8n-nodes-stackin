@@ -1,4 +1,4 @@
-import type { IDataObject } from 'n8n-workflow';
+import type { IDataObject, IExecuteFunctions } from 'n8n-workflow';
 
 import { compact } from '../transport';
 import type { Handler } from './shared';
@@ -18,13 +18,12 @@ function buildLine(line: IDataObject): IDataObject {
 	});
 }
 
-const issue: Handler = async (context, scope) => {
-	const i = scope.index;
+function issueBody(context: IExecuteFunctions, i: number): IDataObject {
 	const additional = context.getNodeParameter('additionalFields', i, {}) as IDataObject;
 	const { additionalBody, ...fields } = additional;
 	const lines = (context.getNodeParameter('lines.line', i, []) as IDataObject[]).map(buildLine);
 
-	const body = compact({
+	return compact({
 		document_type: context.getNodeParameter('documentType', i) as string,
 		client_id: context.getNodeParameter('clientId', i, '') as string,
 		...(context.getNodeParameter('recipient', i, {}) as IDataObject),
@@ -33,13 +32,93 @@ const issue: Handler = async (context, scope) => {
 		...fields,
 		...parseJson(context, additionalBody, i),
 	});
+}
+
+function idempotencyOf(context: IExecuteFunctions, i: number): string | undefined {
+	return (context.getNodeParameter('idempotencyKey', i, '') as string) || undefined;
+}
+
+const issue: Handler = async (context, scope) => {
+	const i = scope.index;
 
 	const response = (await call(context, scope, 'POST', '/invoices', {
-		body,
-		idempotencyKey: (context.getNodeParameter('idempotencyKey', i, '') as string) || undefined,
+		body: issueBody(context, i),
+		idempotencyKey: idempotencyOf(context, i),
 	})) as IDataObject;
 
 	return wrap([compact({ ...(response.result as IDataObject), warnings: response.warnings })], i);
+};
+
+const validate: Handler = async (context, scope) => {
+	const i = scope.index;
+	const response = await call(context, scope, 'POST', '/invoices/validate', {
+		body: issueBody(context, i),
+	});
+
+	return wrap([response as IDataObject], i);
+};
+
+const correct: Handler = async (context, scope) => {
+	const i = scope.index;
+
+	const response = await call(
+		context,
+		scope,
+		'POST',
+		`/invoices/${pathId(context, scope, 'accessKey')}/correction`,
+		{
+			body: {
+				document_type: context.getNodeParameter('documentType', i) as string,
+				correction: context.getNodeParameter('correction', i) as string,
+			},
+		},
+	);
+
+	return wrap([response as IDataObject], i);
+};
+
+const reissue: Handler = async (context, scope) => {
+	const i = scope.index;
+
+	const response = await call(
+		context,
+		scope,
+		'POST',
+		`/invoices/${pathId(context, scope, 'invoiceId')}/reissue`,
+		{ idempotencyKey: idempotencyOf(context, i) },
+	);
+
+	return wrap([response as IDataObject], i);
+};
+
+const explainRejection: Handler = async (context, scope) => {
+	const response = await call(
+		context,
+		scope,
+		'GET',
+		`/invoices/${pathId(context, scope, 'invoiceId')}/rejection`,
+	);
+
+	return wrap([response as IDataObject], scope.index);
+};
+
+const getSubmissions: Handler = async (context, scope) => {
+	const response = await call(
+		context,
+		scope,
+		'GET',
+		`/invoices/${pathId(context, scope, 'invoiceId')}/submissions`,
+	);
+
+	return wrap(response as IDataObject[], scope.index);
+};
+
+const getStats: Handler = async (context, scope) => {
+	const response = await call(context, scope, 'GET', '/invoices/stats', {
+		qs: { days: context.getNodeParameter('days', scope.index, 30) as number },
+	});
+
+	return wrap([response as IDataObject], scope.index);
 };
 
 const get: Handler = async (context, scope) => {
@@ -73,7 +152,7 @@ const cancel: Handler = async (context, scope) => {
 				document_type: context.getNodeParameter('documentType', i) as string,
 				reason: context.getNodeParameter('reason', i) as string,
 			},
-			idempotencyKey: (context.getNodeParameter('idempotencyKey', i, '') as string) || undefined,
+			idempotencyKey: idempotencyOf(context, i),
 		},
 	)) as IDataObject;
 
@@ -105,4 +184,16 @@ const getPdf: Handler = async (context, scope) => {
 	return wrap([{ access_key: accessKey }], i, { [property]: file });
 };
 
-export const invoiceHandlers: Record<string, Handler> = { issue, get, getAll, cancel, getPdf };
+export const invoiceHandlers: Record<string, Handler> = {
+	issue,
+	validate,
+	get,
+	getAll,
+	cancel,
+	correct,
+	reissue,
+	explainRejection,
+	getSubmissions,
+	getStats,
+	getPdf,
+};

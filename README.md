@@ -57,6 +57,12 @@ Paste an API key created in the Stackin dashboard. A key belongs to one company 
 | Get Many | Lists invoices, filtered by document type, status or external reference |
 | Cancel | Cancels an authorized invoice with a reason of 15 to 256 characters |
 | Get PDF | Downloads the printed document (DANFE or DANFSe) as binary data |
+| Validate | Runs every check of an issuance with the same fields as Issue, and returns `valid` and `warnings`. Nothing is sent to the authorizer |
+| Correct | Files a correction letter (CC-e) of 15 to 1000 characters against an authorized NF-e |
+| Reissue | Retries the submission of a previous invoice by its ID, with an optional **Idempotency Key** |
+| Explain Rejection | Returns why an invoice was refused, in plain words, and what to change |
+| Get Submissions | Returns one item per attempt made for an invoice, with what the authorizer answered |
+| Get Stats | Returns the invoice counts of the company over the last 1 to 365 days |
 
 An NF-e needs an NCM and a CFOP on every line, from the catalog item or typed on the line, and a complete recipient address. Stackin never infers those codes. Anything the node has no field for, such as transport, payments or the `nfse` details, goes in **Additional Fields → Additional Body (JSON)** and is merged into the request. The field names are those of the [API reference](https://docs.stackin.io).
 
