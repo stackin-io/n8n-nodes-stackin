@@ -1,7 +1,7 @@
 {
   "name": "n8n-nodes-stackin",
   "version": "0.2.0",
-  "description": "n8n community node for stackin — issue, consult and cancel Brazilian fiscal documents (NF-e, NFS-e), manage clients and items, and start workflows from invoice events. No certificates, XML or SOAP.",
+  "description": "n8n node for NF-e and NFS-e: issue, consult, cancel and download Brazilian electronic invoices (nota fiscal eletrônica), look up NCM and CFOP codes, and trigger workflows on invoice events through the Stackin API. No certificates, XML or SOAP.",
   "license": "MIT",
   "homepage": "https://docs.stackin.io",
   "keywords": [
@@ -18,6 +18,10 @@
     "fiscal",
     "fatura",
     "nota-fiscal",
+    "nota-fiscal-api",
+    "emitir-nota-fiscal",
+    "ncm",
+    "cfop",
     "nota-fiscal-eletronica",
     "sefaz",
     "brazil",
