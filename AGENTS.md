@@ -6,7 +6,7 @@ Rules an AI agent (or a new contributor) follows in this repo.
 
 [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/): `type(scope)!: description`, in English, imperative, lowercase, no period. One commit per concern; stage files explicitly, never `git add .`.
 
-Git-flow: work on `<kind>/<code>[-slug]` (`feature/42-login`). Never commit on `main`; every change goes through a pull request whose `gitflow` and `conventional-commit` checks pass. Releases and publishing go through the Action Platform.
+Git-flow: work on `<kind>/<code>[-slug]` (`feature/42-login`). Never commit on `main`; every change goes through a pull request whose `gitflow` and `conventional-commit` checks pass.
 
 ## What this is
 
@@ -45,3 +45,12 @@ npx @n8n/scan-community-package .
 - Add a field, option or operation the API does not honour today.
 - Hardcode secrets, or URLs of other environments.
 - Edit `LAST_VERSION` by hand; the release workflow writes it from the tag.
+
+## Public repository
+
+This repository is public.
+
+- Never commit secrets, tokens, internal hostnames or infrastructure details.
+- Never reference private repositories or internal planning, and never add staff contact data.
+- README and docs speak to users of the product only.
+- Write issues, pull requests and commits so they stand alone.
