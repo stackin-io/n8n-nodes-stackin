@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.3.0 — 2026-12-08
+
+### Breaking Changes
+- **node:** move optional parameters into collections (#34)
+
 ## v0.2.1 — 2026-12-08
 
 ### Docs
