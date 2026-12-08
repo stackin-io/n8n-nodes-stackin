@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.2.1 — 2026-12-08
+
+### Docs
+- improve package and readme discoverability (#31)
+- **agents:** remove internal references (#28) (#29)
+
 ## v0.2.0 — 2026-12-06
 
 ### Features
