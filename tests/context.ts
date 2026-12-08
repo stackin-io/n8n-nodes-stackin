@@ -41,6 +41,24 @@ export function recorder(respond: (call: Call) => unknown): {
 	return { calls, request };
 }
 
+function lookup(parameters: IDataObject, name: string, fallback: unknown): unknown {
+	if (name in parameters) {
+		return parameters[name];
+	}
+
+	let value: unknown = parameters;
+
+	for (const part of name.split('.')) {
+		if (value === null || typeof value !== 'object' || !(part in value)) {
+			return fallback;
+		}
+
+		value = (value as IDataObject)[part];
+	}
+
+	return value;
+}
+
 export function fakeContext(
 	parameters: IDataObject,
 	respond: (call: Call) => unknown,
@@ -50,7 +68,7 @@ export function fakeContext(
 
 	const context = {
 		getNodeParameter: (name: string, _index: number, fallback?: unknown) =>
-			name in parameters ? parameters[name] : fallback,
+			lookup(parameters, name, fallback),
 		getNode: () => ({ name: 'Stackin' }),
 		getInputData: () => extras.items ?? [{ json: {} }],
 		continueOnFail: () => extras.continueOnFail ?? false,
@@ -74,7 +92,7 @@ export function fakeLoadContext(
 	const { calls, request } = recorder(respond);
 
 	const context = {
-		getCurrentNodeParameter: (name: string) => current[name],
+		getCurrentNodeParameter: (name: string) => lookup(current, name, undefined),
 		getNode: () => ({ name: 'Stackin' }),
 		helpers: { httpRequestWithAuthentication: request },
 	} as unknown as ILoadOptionsFunctions;

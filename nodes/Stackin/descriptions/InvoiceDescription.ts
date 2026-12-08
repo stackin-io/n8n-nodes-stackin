@@ -107,16 +107,6 @@ export const invoiceDescription: INodeProperties[] = [
 
 	documentType(['issue', 'validate']),
 	{
-		displayName: 'Saved Client Name or ID',
-		name: 'clientId',
-		type: 'options',
-		typeOptions: { loadOptionsMethod: 'getClients' },
-		displayOptions: { show: { resource: ['invoice'], operation: ['issue', 'validate'] } },
-		default: '',
-		description:
-			'A client saved in Stackin; its data fills the recipient fields left empty. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
-	},
-	{
 		displayName: 'Recipient',
 		name: 'recipient',
 		type: 'collection',
@@ -246,13 +236,22 @@ export const invoiceDescription: INodeProperties[] = [
 		],
 	},
 	{
-		displayName: 'Idempotency Key',
-		name: 'idempotencyKey',
-		type: 'string',
+		displayName: 'Options',
+		name: 'options',
+		type: 'collection',
+		placeholder: 'Add Option',
 		displayOptions: { show: { resource: ['invoice'], operation: ['issue', 'cancel', 'reissue'] } },
-		default: '',
-		description:
-			'Repeating a request with the same key and body returns the first response instead of issuing again. Kept for 24 hours. Use the ID of the event that started the workflow, such as a payment ID.',
+		default: {},
+		options: [
+			{
+				displayName: 'Idempotency Key',
+				name: 'idempotencyKey',
+				type: 'string',
+				default: '',
+				description:
+					'Repeating a request with the same key and body returns the first response instead of issuing again. Kept for 24 hours. Use the ID of the event that started the workflow, such as a payment ID.',
+			},
+		],
 	},
 	{
 		displayName: 'Additional Fields',
@@ -292,6 +291,15 @@ export const invoiceDescription: INodeProperties[] = [
 				default: '',
 			},
 			{ displayName: 'Number', name: 'number', type: 'string', default: '' },
+			{
+				displayName: 'Saved Client Name or ID',
+				name: 'client_id',
+				type: 'options',
+				typeOptions: { loadOptionsMethod: 'getClients' },
+				default: '',
+				description:
+					'A client saved in Stackin; its data fills the recipient fields left empty. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+			},
 			{ displayName: 'Series', name: 'series', type: 'string', default: '' },
 			{
 				displayName: 'Update Saved Client',
@@ -345,13 +353,22 @@ export const invoiceDescription: INodeProperties[] = [
 		description: 'The ID of the invoice, as returned when it was issued',
 	},
 	{
-		displayName: 'Days',
-		name: 'days',
-		type: 'number',
+		displayName: 'Options',
+		name: 'options',
+		type: 'collection',
+		placeholder: 'Add Option',
 		displayOptions: { show: { resource: ['invoice'], operation: ['getStats'] } },
-		typeOptions: { minValue: 1, maxValue: 365 },
-		default: 30,
-		description: 'How many days back the stats cover, from 1 to 365',
+		default: {},
+		options: [
+			{
+				displayName: 'Days',
+				name: 'days',
+				type: 'number',
+				typeOptions: { minValue: 1, maxValue: 365 },
+				default: 30,
+				description: 'How many days back the stats cover, from 1 to 365',
+			},
+		],
 	},
 	{
 		displayName: 'Reason',

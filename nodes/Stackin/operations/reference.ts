@@ -4,8 +4,8 @@ import { compact } from '../transport';
 import type { Handler } from './shared';
 import { call, listAll, parseJson, wrap } from './shared';
 
-const countryOf = (context: IExecuteFunctions, i: number): string =>
-	(context.getNodeParameter('country', i, 'BR') as string) || 'BR';
+const countryOf = (context: IExecuteFunctions, i: number, group: string): string =>
+	(context.getNodeParameter(`${group}.country`, i, 'BR') as string) || 'BR';
 
 const encoded = (context: IExecuteFunctions, name: string, i: number): string =>
 	encodeURIComponent(context.getNodeParameter(name, i) as string);
@@ -14,7 +14,7 @@ const getTaxpayer: Handler = async (context, scope) => {
 	const i = scope.index;
 
 	const response = await call(context, scope, 'GET', `/taxpayers/${encoded(context, 'taxId', i)}`, {
-		qs: { country: countryOf(context, i) },
+		qs: { country: countryOf(context, i, 'options') },
 	});
 
 	return wrap([response as IDataObject], i);
@@ -28,7 +28,7 @@ const getFiscalCode: Handler = async (context, scope) => {
 		scope,
 		'GET',
 		`/fiscal-references/${encoded(context, 'kind', i)}/${encoded(context, 'code', i)}`,
-		{ qs: { country: countryOf(context, i) } },
+		{ qs: { country: countryOf(context, i, 'options') } },
 	);
 
 	return wrap([response as IDataObject], i);
@@ -38,9 +38,9 @@ const searchFiscalCodes: Handler = (context, scope) => {
 	const i = scope.index;
 
 	const qs = compact({
-		kind: context.getNodeParameter('kind', i, '') as string,
-		search: context.getNodeParameter('search', i, '') as string,
-		country: countryOf(context, i),
+		kind: context.getNodeParameter('filters.kind', i, '') as string,
+		search: context.getNodeParameter('filters.search', i, '') as string,
+		country: countryOf(context, i, 'filters'),
 	});
 
 	return listAll(context, scope, '/fiscal-references', qs, 'reference');
@@ -52,8 +52,8 @@ const searchCities: Handler = async (context, scope) => {
 	const response = await call(context, scope, 'GET', '/cities', {
 		qs: compact({
 			name: context.getNodeParameter('name', i) as string,
-			state: context.getNodeParameter('state', i, '') as string,
-			country: countryOf(context, i),
+			state: context.getNodeParameter('filters.state', i, '') as string,
+			country: countryOf(context, i, 'filters'),
 		}),
 	});
 
@@ -76,7 +76,12 @@ const suggestNbs: Handler = async (context, scope) => {
 const calculateIbsCbs: Handler = async (context, scope) => {
 	const i = scope.index;
 	const items = parseJson(context, context.getNodeParameter('itemsJson', i, ''), i, 'Items (JSON)');
-	const rates = parseJson(context, context.getNodeParameter('ratesJson', i, ''), i, 'Rates (JSON)');
+	const rates = parseJson(
+		context,
+		context.getNodeParameter('options.ratesJson', i, ''),
+		i,
+		'Rates (JSON)',
+	);
 
 	const response = await call(context, scope, 'POST', '/ibs-cbs/calculate', {
 		body: compact({

@@ -4,14 +4,13 @@ import { returnAllProperties } from './shared';
 
 const countryDescription = 'ISO 3166-1 alpha-2 country code';
 
-const country = (operations: string[]): INodeProperties => ({
+const country: INodeProperties = {
 	displayName: 'Country',
 	name: 'country',
 	type: 'string',
-	displayOptions: { show: { resource: ['reference'], operation: operations } },
 	default: 'BR',
 	description: countryDescription,
-});
+};
 
 const calculate = { resource: ['reference'], operation: ['calculateIbsCbs'] };
 
@@ -93,24 +92,6 @@ export const referenceDescription: INodeProperties[] = [
 		default: '',
 	},
 	{
-		displayName: 'Kind Name or ID',
-		name: 'kind',
-		type: 'options',
-		typeOptions: { loadOptionsMethod: 'getFiscalKinds' },
-		displayOptions: { show: { resource: ['reference'], operation: ['searchFiscalCodes'] } },
-		default: '',
-		description:
-			'Limit the search to one classification. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
-	},
-	{
-		displayName: 'Search',
-		name: 'search',
-		type: 'string',
-		displayOptions: { show: { resource: ['reference'], operation: ['searchFiscalCodes'] } },
-		default: '',
-		description: 'Matches the code or the description',
-	},
-	{
 		displayName: 'City Name',
 		name: 'name',
 		type: 'string',
@@ -118,15 +99,6 @@ export const referenceDescription: INodeProperties[] = [
 		displayOptions: { show: { resource: ['reference'], operation: ['searchCities'] } },
 		default: '',
 		description: 'The beginning of the municipality name, at least 2 characters',
-	},
-	{
-		displayName: 'State',
-		name: 'state',
-		type: 'string',
-		displayOptions: { show: { resource: ['reference'], operation: ['searchCities'] } },
-		default: '',
-		placeholder: 'e.g. SP',
-		description: 'Two-letter state code to narrow the search',
 	},
 	{
 		displayName: 'Service Code',
@@ -138,7 +110,63 @@ export const referenceDescription: INodeProperties[] = [
 		placeholder: 'e.g. 1.07',
 		description: 'LC 116/2003 item and subitem, such as 1.07, 01.07.00 or 010700',
 	},
-	country(['getTaxpayer', 'getFiscalCode', 'searchFiscalCodes', 'searchCities']),
+	{
+		displayName: 'Options',
+		name: 'options',
+		type: 'collection',
+		placeholder: 'Add Option',
+		displayOptions: {
+			show: { resource: ['reference'], operation: ['getTaxpayer', 'getFiscalCode'] },
+		},
+		default: {},
+		options: [country],
+	},
+	{
+		displayName: 'Filters',
+		name: 'filters',
+		type: 'collection',
+		placeholder: 'Add Filter',
+		displayOptions: { show: { resource: ['reference'], operation: ['searchFiscalCodes'] } },
+		default: {},
+		options: [
+			country,
+			{
+				displayName: 'Kind Name or ID',
+				name: 'kind',
+				type: 'options',
+				typeOptions: { loadOptionsMethod: 'getFiscalKinds' },
+				default: '',
+				description:
+					'Limit the search to one classification. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+			},
+			{
+				displayName: 'Search',
+				name: 'search',
+				type: 'string',
+				default: '',
+				description: 'Matches the code or the description',
+			},
+		],
+	},
+	{
+		displayName: 'Filters',
+		name: 'filters',
+		type: 'collection',
+		placeholder: 'Add Filter',
+		displayOptions: { show: { resource: ['reference'], operation: ['searchCities'] } },
+		default: {},
+		options: [
+			country,
+			{
+				displayName: 'State',
+				name: 'state',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. SP',
+				description: 'Two-letter state code to narrow the search',
+			},
+		],
+	},
 	{
 		displayName: 'Document Type',
 		name: 'documentType',
@@ -175,13 +203,22 @@ export const referenceDescription: INodeProperties[] = [
 		description: 'The items to calculate, as a JSON array with the fields of the API reference',
 	},
 	{
-		displayName: 'Rates (JSON)',
-		name: 'ratesJson',
-		type: 'json',
+		displayName: 'Options',
+		name: 'options',
+		type: 'collection',
+		placeholder: 'Add Option',
 		displayOptions: { show: calculate },
-		default: '',
-		description:
-			'Rates for every item as JSON, with rate_state, rate_city and rate_federal in percent. Required for an operation date outside 2026.',
+		default: {},
+		options: [
+			{
+				displayName: 'Rates (JSON)',
+				name: 'ratesJson',
+				type: 'json',
+				default: '',
+				description:
+					'Rates for every item as JSON, with rate_state, rate_city and rate_federal in percent. Needed only for an operation date outside 2026.',
+			},
+		],
 	},
 
 	...returnAllProperties('reference', 'searchFiscalCodes'),

@@ -54,21 +54,21 @@ Paste an API key created in the Stackin dashboard. A key belongs to one company 
 
 | Operation | What it does |
 |---|---|
-| Issue | Issues an NFS-e or an NF-e from a saved client or the recipient fields, the lines and an optional **Idempotency Key** |
+| Issue | Issues an NFS-e or an NF-e from a saved client or the recipient fields, the lines and an optional **Idempotency Key** under **Options** |
 | Get | Retrieves an invoice by access key |
 | Get Many | Lists invoices, filtered by document type, status or external reference |
 | Cancel | Cancels an authorized invoice with a reason of 15 to 256 characters |
 | Get PDF | Downloads the printed document (DANFE or DANFSe) as binary data |
 | Validate | Runs every check of an issuance with the same fields as Issue, and returns `valid` and `warnings`. Nothing is sent to the authorizer |
 | Correct | Files a correction letter (CC-e) of 15 to 1000 characters against an authorized NF-e |
-| Reissue | Retries the submission of a previous invoice by its ID, with an optional **Idempotency Key** |
+| Reissue | Retries the submission of a previous invoice by its ID, with an optional **Idempotency Key** under **Options** |
 | Explain Rejection | Returns why an invoice was refused, in plain words, and what to change |
 | Get Submissions | Returns one item per attempt made for an invoice, with what the authorizer answered |
-| Get Stats | Returns the invoice counts of the company over the last 1 to 365 days |
+| Get Stats | Returns the invoice counts of the company over the last 1 to 365 days, set in **Options → Days** |
 
-An NF-e needs an NCM and a CFOP on every line, from the catalog item or typed on the line, and a complete recipient address. Stackin never infers those codes. Anything the node has no field for, such as transport, payments or the `nfse` details, goes in **Additional Fields → Additional Body (JSON)** and is merged into the request. The field names are those of the [API reference](https://docs.stackin.io).
+An NF-e needs an NCM and a CFOP on every line, from the catalog item or typed on the line, and a complete recipient address. Stackin never infers those codes. Anything the node has no field for, such as transport, payments or the `nfse` details, goes in **Additional Fields → Additional Body (JSON)** and is merged into the request. A saved client is chosen in **Additional Fields → Saved Client**. The field names are those of the [API reference](https://docs.stackin.io).
 
-**Idempotency Key.** Repeating a request with the same key and body returns the first response instead of issuing a second invoice. Keys are kept for 24 hours. Use the ID of the event that started the workflow, such as a payment ID, so a re-run never issues twice.
+**Idempotency Key** (**Options** of Issue, Cancel and Reissue). Repeating a request with the same key and body returns the first response instead of issuing a second invoice. Keys are kept for 24 hours. Use the ID of the event that started the workflow, such as a payment ID, so a re-run never issues twice.
 
 ### Client
 
@@ -76,7 +76,7 @@ Create, Get, Get Many, Update and Deactivate. A saved client fills the recipient
 
 ### Item
 
-Create or Update, Get, Get Many, Update, Deactivate and Classify. Classify returns a suggested fiscal classification for a description; it is never saved on an item. A catalog item carries the description, price and fiscal codes, so an invoice line only needs the item.
+Create or Update, Get, Get Many, Update, Deactivate and Classify. Classify returns a suggested fiscal classification for a description, with the recipient state and earlier answers under **Options**; it is never saved on an item. A catalog item carries the description, price and fiscal codes, so an invoice line only needs the item.
 
 ### Company
 
@@ -93,7 +93,7 @@ Create reports a never-used NF-e numbering range (series, first and last number,
 | Get Many | Lists the documents suppliers issued against the company |
 | Sync | Asks the SEFAZ for the documents that are new since the last read |
 | Get XML | Downloads the XML of a received invoice as binary data |
-| Manifest | Sends the recipient answer to a received NF-e: Confirmation of the Operation, Awareness of the Operation, Unknown Operation or Operation Not Performed. Only Operation Not Performed takes a **Reason** |
+| Manifest | Sends the recipient answer to a received NF-e: Confirmation of the Operation, Awareness of the Operation, Unknown Operation or Operation Not Performed. Only Operation Not Performed takes a **Reason**, which is then required |
 
 ### Reference Data
 
@@ -105,6 +105,8 @@ Create reports a never-used NF-e numbering range (series, first and last number,
 | Search Cities | Finds the municipalities whose name starts with a text, with their IBGE code |
 | Suggest NBS | Returns the NBS codes that NFS-e Anexo VIII correlates with a service code |
 | Calculate IBS/CBS | Simulates the NF-e IBS/CBS group of the items given as JSON. Nothing is issued or stored |
+
+Optional parameters are in **Options**, **Filters** or **Additional Fields**: the country of a reference lookup, the kind and text of a fiscal code search, the state of a city search, and the rates of Calculate IBS/CBS.
 
 Every **Get Many** operation has **Return All** and **Limit**. Invoice, Client and Item also have **Simplify**, which returns a short version of each record.
 

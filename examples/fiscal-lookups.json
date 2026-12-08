@@ -48,7 +48,9 @@
         "resource": "reference",
         "operation": "searchCities",
         "name": "Florianopolis",
-        "state": "SC"
+        "filters": {
+          "state": "SC"
+        }
       },
       "credentials": {
         "stackinOAuth2Api": {
@@ -70,8 +72,10 @@
         "authentication": "oAuth2",
         "resource": "reference",
         "operation": "searchFiscalCodes",
-        "kind": "ncm",
-        "search": "2203",
+        "filters": {
+          "kind": "ncm",
+          "search": "2203"
+        },
         "limit": 5
       },
       "credentials": {
@@ -142,7 +146,9 @@
         "documentType": "nfe",
         "operationDate": "2026-12-06",
         "itemsJson": "[{\"cst\":\"000\",\"classification\":\"000001\",\"amount\":100}]",
-        "ratesJson": "{\"rate_state\":0.1,\"rate_city\":0,\"rate_federal\":0.9}"
+        "options": {
+          "ratesJson": "{\"rate_state\":0.1,\"rate_city\":0,\"rate_federal\":0.9}"
+        }
       },
       "credentials": {
         "stackinOAuth2Api": {
