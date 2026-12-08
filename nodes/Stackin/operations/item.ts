@@ -58,10 +58,10 @@ const classify: Handler = async (context, scope) => {
 	const body = compact({
 		description: context.getNodeParameter('description', i) as string,
 		document_type: context.getNodeParameter('documentType', i) as string,
-		recipient_state: context.getNodeParameter('recipientState', i, '') as string,
+		recipient_state: context.getNodeParameter('options.recipientState', i, '') as string,
 		answers: parseJson(
 			context,
-			context.getNodeParameter('answersJson', i, ''),
+			context.getNodeParameter('options.answersJson', i, ''),
 			i,
 			'Answers (JSON)',
 		),

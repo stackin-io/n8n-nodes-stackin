@@ -71,7 +71,10 @@ export async function getItemsRequired(
 }
 
 async function fiscalKinds(context: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
-	const country = (context.getCurrentNodeParameter('country') as string) || 'BR';
+	const country =
+		(context.getCurrentNodeParameter('filters.country') as string) ||
+		(context.getCurrentNodeParameter('options.country') as string) ||
+		'BR';
 
 	const kinds = (await stackinRequest.call(context, {
 		method: 'GET',

@@ -79,8 +79,7 @@ describe('item classify', () => {
 			{
 				description: 'Wireless mouse',
 				documentType: 'nfe',
-				recipientState: 'SP',
-				answersJson: '{"purpose":"resale"}',
+				options: { recipientState: 'SP', answersJson: '{"purpose":"resale"}' },
 			},
 			() => ({ id: 'c1', classification_type: 'product' }),
 		);
@@ -101,7 +100,11 @@ describe('item classify', () => {
 
 	it('leaves out the state and the answers when empty', async () => {
 		const { context, calls } = fakeContext(
-			{ description: 'Consulting', documentType: 'nfse', recipientState: '', answersJson: '' },
+			{
+				description: 'Consulting',
+				documentType: 'nfse',
+				options: { recipientState: '', answersJson: '' },
+			},
 			() => ({}),
 		);
 
@@ -112,7 +115,7 @@ describe('item classify', () => {
 
 	it('refuses invalid answers JSON and sends nothing', async () => {
 		const { context, calls } = fakeContext(
-			{ description: 'Consulting', documentType: 'nfse', answersJson: '{bad' },
+			{ description: 'Consulting', documentType: 'nfse', options: { answersJson: '{bad' } },
 			() => ({}),
 		);
 

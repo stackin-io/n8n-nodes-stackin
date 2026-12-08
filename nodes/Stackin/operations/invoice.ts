@@ -25,7 +25,6 @@ function issueBody(context: IExecuteFunctions, i: number): IDataObject {
 
 	return compact({
 		document_type: context.getNodeParameter('documentType', i) as string,
-		client_id: context.getNodeParameter('clientId', i, '') as string,
 		...(context.getNodeParameter('recipient', i, {}) as IDataObject),
 		recipient_address: addressOf(
 			context.getNodeParameter('recipientAddress', i, {}) as IDataObject,
@@ -37,7 +36,7 @@ function issueBody(context: IExecuteFunctions, i: number): IDataObject {
 }
 
 function idempotencyOf(context: IExecuteFunctions, i: number): string | undefined {
-	return (context.getNodeParameter('idempotencyKey', i, '') as string) || undefined;
+	return (context.getNodeParameter('options.idempotencyKey', i, '') as string) || undefined;
 }
 
 const issue: Handler = async (context, scope) => {
@@ -117,7 +116,7 @@ const getSubmissions: Handler = async (context, scope) => {
 
 const getStats: Handler = async (context, scope) => {
 	const response = await call(context, scope, 'GET', '/invoices/stats', {
-		qs: { days: context.getNodeParameter('days', scope.index, 30) as number },
+		qs: { days: context.getNodeParameter('options.days', scope.index, 30) as number },
 	});
 
 	return wrap([response as IDataObject], scope.index);

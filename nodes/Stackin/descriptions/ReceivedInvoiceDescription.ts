@@ -67,6 +67,7 @@ export const receivedInvoiceDescription: INodeProperties[] = [
 		displayName: 'Reason',
 		name: 'reason',
 		type: 'string',
+		required: true,
 		displayOptions: {
 			show: {
 				resource: ['receivedInvoice'],

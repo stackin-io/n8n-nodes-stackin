@@ -5,10 +5,13 @@ import { BASE, fakeContext, OAUTH } from './context';
 
 describe('reference getTaxpayer', () => {
 	it('looks the taxpayer up with the country', async () => {
-		const { context, calls } = fakeContext({ taxId: '12.345.678/0001-95', country: 'BR' }, () => ({
-			tax_id: '12345678000195',
-			name: 'Acme',
-		}));
+		const { context, calls } = fakeContext(
+			{ taxId: '12.345.678/0001-95', options: { country: 'BR' } },
+			() => ({
+				tax_id: '12345678000195',
+				name: 'Acme',
+			}),
+		);
 
 		const output = await runOperation(context, OAUTH, 'reference', 'getTaxpayer');
 
@@ -30,9 +33,12 @@ describe('reference getTaxpayer', () => {
 
 describe('reference getFiscalCode', () => {
 	it('reads one code of a classification', async () => {
-		const { context, calls } = fakeContext({ kind: 'cfop', code: '5102', country: 'BR' }, () => ({
-			code: '5102',
-		}));
+		const { context, calls } = fakeContext(
+			{ kind: 'cfop', code: '5102', options: { country: 'BR' } },
+			() => ({
+				code: '5102',
+			}),
+		);
 
 		const output = await runOperation(context, OAUTH, 'reference', 'getFiscalCode');
 
@@ -49,7 +55,7 @@ describe('reference searchFiscalCodes', () => {
 			{ data: [{ code: '2' }], has_more: false },
 		];
 		const { context, calls } = fakeContext(
-			{ kind: 'ncm', search: 'pen', country: 'BR', returnAll: true },
+			{ filters: { kind: 'ncm', search: 'pen', country: 'BR' }, returnAll: true },
 			() => pages.shift(),
 		);
 
@@ -81,10 +87,13 @@ describe('reference searchFiscalCodes', () => {
 
 describe('reference searchCities', () => {
 	it('returns one item per city', async () => {
-		const { context, calls } = fakeContext({ name: 'Sao', state: 'SP', country: 'BR' }, () => [
-			{ name: 'Sao Paulo', ibge_code: '3550308' },
-			{ name: 'Sao Caetano', ibge_code: '3548807' },
-		]);
+		const { context, calls } = fakeContext(
+			{ name: 'Sao', filters: { state: 'SP', country: 'BR' } },
+			() => [
+				{ name: 'Sao Paulo', ibge_code: '3550308' },
+				{ name: 'Sao Caetano', ibge_code: '3548807' },
+			],
+		);
 
 		const output = await runOperation(context, OAUTH, 'reference', 'searchCities');
 
@@ -94,7 +103,7 @@ describe('reference searchCities', () => {
 	});
 
 	it('omits an empty state', async () => {
-		const { context, calls } = fakeContext({ name: 'Sao', state: '' }, () => []);
+		const { context, calls } = fakeContext({ name: 'Sao', filters: { state: '' } }, () => []);
 
 		await runOperation(context, OAUTH, 'reference', 'searchCities');
 
@@ -124,7 +133,7 @@ describe('reference calculateIbsCbs', () => {
 				documentType: 'nfe',
 				operationDate: '2027-01-10',
 				itemsJson: '[{"amount":100}]',
-				ratesJson: '{"rate_federal":8.8}',
+				options: { ratesJson: '{"rate_federal":8.8}' },
 			},
 			() => ({ simulated: true }),
 		);
@@ -148,7 +157,7 @@ describe('reference calculateIbsCbs', () => {
 				documentType: 'nfse',
 				operationDate: '2026-05-01',
 				itemsJson: [{ amount: 1 }],
-				ratesJson: '',
+				options: { ratesJson: '' },
 			},
 			() => ({}),
 		);
@@ -176,7 +185,12 @@ describe('reference calculateIbsCbs', () => {
 
 	it('refuses invalid rates JSON', async () => {
 		const { context } = fakeContext(
-			{ documentType: 'nfe', operationDate: '2026-05-01', itemsJson: '[{}]', ratesJson: '{x' },
+			{
+				documentType: 'nfe',
+				operationDate: '2026-05-01',
+				itemsJson: '[{}]',
+				options: { ratesJson: '{x' },
+			},
 			() => ({}),
 		);
 

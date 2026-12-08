@@ -27,7 +27,7 @@ describe('invoice cancel', () => {
 				accessKey: 'KEY1',
 				documentType: 'nfe',
 				reason: 'Order cancelled by the customer',
-				idempotencyKey: 'cancel-1',
+				options: { idempotencyKey: 'cancel-1' },
 			},
 			() => ({ result: { status: 'cancelled' } }),
 		);
@@ -75,7 +75,7 @@ describe('invoice correct', () => {
 describe('invoice reissue', () => {
 	it('returns the invoice as the API sent it, without a result wrapper', async () => {
 		const { context, calls } = fakeContext(
-			{ invoiceId: 'inv-1', idempotencyKey: 'retry-1' },
+			{ invoiceId: 'inv-1', options: { idempotencyKey: 'retry-1' } },
 			() => ({ id: 'inv-1', status: 'processing' }),
 		);
 
@@ -92,7 +92,10 @@ describe('invoice reissue', () => {
 	});
 
 	it('sends no idempotency header when the key is empty', async () => {
-		const { context, calls } = fakeContext({ invoiceId: 'inv-1', idempotencyKey: '' }, () => ({}));
+		const { context, calls } = fakeContext(
+			{ invoiceId: 'inv-1', options: { idempotencyKey: '' } },
+			() => ({}),
+		);
 
 		await runOperation(context, API_KEY, 'invoice', 'reissue');
 
@@ -109,7 +112,7 @@ describe('invoice validate', () => {
 				recipientAddress: {},
 				'lines.line': [{ description: 'Consulting', amount: 100, service_code: '1.07' }],
 				additionalFields: { external_reference: 'order-9' },
-				idempotencyKey: 'ignored',
+				options: { idempotencyKey: 'ignored' },
 			},
 			() => ({ valid: true, warnings: [{ code: 'IBS_CBS_RECOMMENDED' }] }),
 		);
@@ -176,7 +179,10 @@ describe('invoice getSubmissions', () => {
 
 describe('invoice getStats', () => {
 	it('sends the days and returns the stats object', async () => {
-		const { context, calls } = fakeContext({ days: 7 }, () => ({ total: 3, period_days: 7 }));
+		const { context, calls } = fakeContext({ options: { days: 7 } }, () => ({
+			total: 3,
+			period_days: 7,
+		}));
 
 		const output = await runOperation(context, OAUTH, 'invoice', 'getStats');
 
@@ -200,12 +206,11 @@ describe('invoice issue', () => {
 		const { context, calls } = fakeContext(
 			{
 				documentType: 'nfse',
-				clientId: '',
 				recipient: { client_name: 'Ana', tax_id: '12345678909' },
 				recipientAddress: {},
 				'lines.line': [{ item_id: 'item-1', amount: 100, quantity: 0, ncm: '' }],
-				additionalFields: { external_reference: 'order-9' },
-				idempotencyKey: 'payment-9',
+				additionalFields: { client_id: 'cl-1', external_reference: 'order-9' },
+				options: { idempotencyKey: 'payment-9' },
 			},
 			() => ({ result: { access_key: 'KEY', status: 'authorized' }, warnings: [] }),
 		);
@@ -225,6 +230,7 @@ describe('invoice issue', () => {
 			client_name: 'Ana',
 			tax_id: '12345678909',
 			items: [{ item_id: 'item-1', amount: 100 }],
+			client_id: 'cl-1',
 			external_reference: 'order-9',
 		});
 		expect(output[0].json).toEqual({ access_key: 'KEY', status: 'authorized' });

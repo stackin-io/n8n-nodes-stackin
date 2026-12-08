@@ -100,7 +100,10 @@ describe('getItems', () => {
 
 describe('getFiscalKinds', () => {
 	it('lists the kinds of the chosen country', async () => {
-		const { context, calls } = fakeLoadContext({ country: 'BR' }, () => ['cfop', 'ncm']);
+		const { context, calls } = fakeLoadContext({ options: { country: 'BR' } }, () => [
+			'cfop',
+			'ncm',
+		]);
 
 		const options = await getFiscalKindsRequired.call(context);
 
@@ -110,6 +113,14 @@ describe('getFiscalKinds', () => {
 			{ name: 'cfop', value: 'cfop' },
 			{ name: 'ncm', value: 'ncm' },
 		]);
+	});
+
+	it('reads the country of the search filters', async () => {
+		const { context, calls } = fakeLoadContext({ filters: { country: 'AR' } }, () => ['cuit']);
+
+		await getFiscalKinds.call(context);
+
+		expect(calls[0].options.qs).toEqual({ country: 'AR' });
 	});
 
 	it('adds an Any option and defaults the country', async () => {

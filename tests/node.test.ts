@@ -30,6 +30,34 @@ describe('Stackin description', () => {
 		]);
 	});
 
+	it('keeps every optional parameter inside a collection', () => {
+		const allowed = [
+			'authentication',
+			'company',
+			'resource',
+			'operation',
+			'returnAll',
+			'limit',
+			'simplify',
+		];
+
+		const loose = node.description.properties
+			.filter((property) => !property.required)
+			.filter((property) => !['collection', 'fixedCollection'].includes(property.type))
+			.map((property) => property.name)
+			.filter((name) => !allowed.includes(name));
+
+		expect(loose).toEqual([]);
+	});
+
+	it('requires the reason of a manifestation of an operation not performed', () => {
+		const reason = node.description.properties.find(
+			(property) => property.name === 'reason' && property.displayOptions?.show?.manifestation,
+		);
+
+		expect(reason?.required).toBe(true);
+	});
+
 	it('registers every load options method the descriptions use', () => {
 		const used = node.description.properties
 			.map((property) => property.typeOptions?.loadOptionsMethod)

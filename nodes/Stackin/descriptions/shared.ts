@@ -83,6 +83,6 @@ export const addressFields: INodeProperties[] = [
 		name: 'state_registration',
 		type: 'string',
 		default: '',
-		description: 'Inscrição estadual of the recipient, for an NF-e',
+		description: 'State tax registration (Inscrição Estadual) of the recipient, for an NF-e',
 	},
 ];
