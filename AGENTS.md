@@ -45,3 +45,12 @@ npx @n8n/scan-community-package .
 - Add a field, option or operation the API does not honour today.
 - Hardcode secrets, or URLs of other environments.
 - Edit `LAST_VERSION` by hand; the release workflow writes it from the tag.
+
+## Public repository
+
+This repository is public.
+
+- Never commit secrets, tokens, internal hostnames or infrastructure details.
+- Never reference private repositories or internal planning, and never add staff contact data.
+- README and docs speak to users of the product only.
+- Write issues, pull requests and commits so they stand alone.
