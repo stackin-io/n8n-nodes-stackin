@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.3.1 — 2026-12-09
+
+### Docs
+- make README and package keywords English only (#36) (#37)
+
 ## v0.3.0 — 2026-12-08
 
 ### Breaking Changes
