@@ -21,6 +21,7 @@ kind = "npm"
 run_by = "github_actions"
 workflow = "publish.yml"
 package = "n8n-nodes-stackin"
+stages = ["prod"]
 
 [gitflow.protection]
 enforce = true
