@@ -15,6 +15,11 @@ repo = "stackin-io/n8n-nodes-stackin"
 strategy = "semver"
 changelog = "conventional"
 
+[[scopes]]
+name = "prod"
+kind = "library"
+criticality = "high"
+
 [[deploy.targets]]
 name = "npm"
 kind = "npm"
