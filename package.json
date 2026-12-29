@@ -69,7 +69,7 @@
     ]
   },
   "devDependencies": {
-    "@n8n/node-cli": "1.7.2",
+    "@n8n/node-cli": "1.7.4",
     "@vitest/coverage-v8": "^4.1.12",
     "eslint": "9.32.0",
     "prettier": "^3.10.2",
