@@ -110,17 +110,6 @@
       "main": [
         [
           {
-            "node": "Issue again same key",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Issue again same key": {
-      "main": [
-        [
-          {
             "node": "Get",
             "type": "main",
             "index": 0
@@ -133,28 +122,6 @@
         [
           {
             "node": "PDF",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "PDF": {
-      "main": [
-        [
-          {
-            "node": "Cancel",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Cancel": {
-      "main": [
-        [
-          {
-            "node": "Get after cancel",
             "type": "main",
             "index": 0
           }
