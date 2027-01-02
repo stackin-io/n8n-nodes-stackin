@@ -1,0 +1,260 @@
+{
+  "name": "Alert your team when an invoice is rejected, with the reason and what to change",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Rejected invoice alert\nWhen the tax authority refuses an NF-e or NFS-e, Stackin sends an `invoice.rejected` event. This workflow reads the plain-language explanation of that rejection and posts a message to your chat with the invoice, the reason and the steps to fix it, so the person who issues notes does not have to decode an authority error code.\n\n**What it does**\n- Starts on `invoice.rejected` through the Stackin Trigger (it registers and removes its own webhook)\n- Calls **Explain Rejection** for the invoice and builds the message from the code, the explanation, the steps and the suggested actions\n- If the explanation cannot be read, still posts the invoice and its external reference, so no rejection goes unnoticed\n\n**Requirements**\n- Community node `n8n-nodes-stackin` (tested with 0.3.1)\n- A **Stackin OAuth2 API** credential. The trigger needs an n8n instance reachable over HTTPS from the internet; a homologation connection only receives homologation events\n- A chat or incident webhook URL that accepts a JSON `text` field\n\n**Setup**\n1. Install the community node and create the Stackin credential.\n2. Pick the credential on **Stackin Trigger** and **Explain the rejection**.\n3. Replace `alertUrl` in **Settings**.\n4. Activate the workflow. Nothing is sent until an invoice is rejected.\n\n**Limits**\nOne message per event: if Stackin delivers an event twice, the chat gets two messages. The message is in English, as Stackin returns it.",
+        "width": 560,
+        "height": 640,
+        "color": 4
+      },
+      "id": "48d68bbf-2be9-5faa-b411-8262de0d804f",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Event\nThe payload has `event`, `environment` and `data` with `invoice_id`, `document_type`, `access_key`, `status`, `amount` and `external_reference`.",
+        "width": 520,
+        "height": 200,
+        "color": 7
+      },
+      "id": "9a82c513-7f22-54f5-b090-a62341c4d319",
+      "name": "Section: trigger",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -120,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Explain\n**Explain Rejection** answers only for an invoice whose status is rejected. When the call fails, the error output builds the fallback message instead of dropping the event.",
+        "width": 520,
+        "height": 200,
+        "color": 5
+      },
+      "id": "8ef8770f-ccb6-5da4-8056-3f32b96dc99c",
+      "name": "Section: explain",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        440,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "events": [
+          "invoice.rejected"
+        ]
+      },
+      "id": "c1e5e50d-72e3-591c-bf1d-d2f7c765299a",
+      "name": "Stackin Trigger",
+      "type": "n8n-nodes-stackin.stackinTrigger",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        0
+      ],
+      "credentials": {
+        "stackinOAuth2Api": {
+          "id": "",
+          "name": "Stackin OAuth2 API"
+        }
+      },
+      "webhookId": "31f51aff-ec8d-56f8-b5c6-d5107f157d05"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6d481529-08b0-5348-a4ec-39d75049af49",
+              "name": "alertUrl",
+              "value": "https://example.com/REPLACE_WITH_YOUR_CHAT_WEBHOOK_URL",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "b0a14050-4963-591f-be2b-08b8c28a7a83",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        180,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "invoice",
+        "operation": "explainRejection",
+        "invoiceId": "={{ $('Stackin Trigger').item.json.data.invoice_id }}"
+      },
+      "id": "85843199-406a-50b2-a434-97ae1b53330b",
+      "name": "Explain the rejection",
+      "type": "n8n-nodes-stackin.stackin",
+      "typeVersion": 1,
+      "position": [
+        420,
+        0
+      ],
+      "credentials": {
+        "stackinOAuth2Api": {
+          "id": "",
+          "name": "Stackin OAuth2 API"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1e494a35-a843-5de5-93da-ac839b43afb0",
+              "name": "text",
+              "value": "={{ 'Invoice rejected (' + ($('Stackin Trigger').item.json.data.document_type || '').toUpperCase() + ', reference ' + ($('Stackin Trigger').item.json.data.external_reference || 'none') + ')' + '\\nCode: ' + ($json.code || 'n/a') + '\\nWhy: ' + ($json.explanation || $json.message) + '\\nSteps: ' + (($json.steps || []).join(' | ') || 'n/a') + '\\nActions: ' + (($json.actions || []).join(' | ') || 'n/a') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "67fdc701-e7f5-5a1c-9596-b0ed0fec104f",
+      "name": "Compose message with the explanation",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        680,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1e494a35-a843-5de5-93da-ac839b43afb0",
+              "name": "text",
+              "value": "={{ 'Invoice rejected (' + ($('Stackin Trigger').item.json.data.document_type || '').toUpperCase() + ', reference ' + ($('Stackin Trigger').item.json.data.external_reference || 'none') + ')' + '\\nThe explanation could not be read: ' + ($json.error.message || $json.error) + '\\nOpen the invoice in the Stackin dashboard to see the authority answer.' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "5474f340-51e5-5c13-a2b9-8d1735b50da7",
+      "name": "Compose message without the explanation",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        680,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').item.json.alertUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { text: $json.text } }}",
+        "options": {}
+      },
+      "id": "8810a1bf-13ae-526e-ae01-731cbc2c8224",
+      "name": "Post alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        940,
+        40
+      ]
+    }
+  ],
+  "connections": {
+    "Stackin Trigger": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Explain the rejection",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Explain the rejection": {
+      "main": [
+        [
+          {
+            "node": "Compose message with the explanation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Compose message without the explanation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compose message with the explanation": {
+      "main": [
+        [
+          {
+            "node": "Post alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compose message without the explanation": {
+      "main": [
+        [
+          {
+            "node": "Post alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

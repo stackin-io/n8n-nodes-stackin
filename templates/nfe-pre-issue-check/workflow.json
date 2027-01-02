@@ -1,0 +1,464 @@
+{
+  "name": "Check an NF-e draft before issuing: recipient CNPJ, NCM, CFOP and a dry-run validation",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## NF-e pre-issue check\nAn NF-e is refused when the recipient, an NCM, a CFOP or the address is wrong, and a refused note costs a correction cycle. Send the draft to this workflow before issuing: it answers with `ready` true or false and the list of problems, and nothing is sent to the tax authority.\n\n**What it does**\n- Looks the recipient CNPJ up in the taxpayer registry\n- Checks that every NCM and CFOP of the draft exists in the fiscal reference\n- Runs **Validate**, which applies every check of an issuance without sending the document\n- Answers one JSON report. Lookups that fail are reported as problems, they do not stop the workflow\n\n**Requirements**\n- Community node `n8n-nodes-stackin` (tested with 0.3.1)\n- A **Stackin OAuth2 API** credential\n\n**Setup**\n1. Install the community node and create the Stackin credential.\n2. Pick it on the four Stackin nodes.\n3. Activate the workflow and post a draft to the **Production URL** of **Receive NF-e draft** (example in the note **1. Draft**).\n\n**Limits**\nGoods only (NF-e). The CNPJ lookup is skipped in the report for a CPF recipient. A draft that passes does not guarantee authorization: the tax authority decides at issuance. Lines carry `description`, `quantity`, `unit_price`, `ncm` and `cfop`; fiscal codes are typed without punctuation, as they are stored in the reference.",
+        "width": 580,
+        "height": 640,
+        "color": 4
+      },
+      "id": "72da539b-6d6a-53cc-9c32-2f16f9e5c229",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Draft\n```\n{\"customer\":{\"name\":\"Example Customer Ltda\",\"tax_id\":\"00.000.000/0001-91\",\"email\":\"customer@example.com\",\n \"address\":{\"street\":\"Rua Exemplo\",\"number\":\"100\",\"neighborhood\":\"Centro\",\"city\":\"Florianopolis\",\"state\":\"SC\",\"zip_code\":\"88000000\"}},\n \"lines\":[{\"description\":\"Sample product\",\"quantity\":2,\"unit_price\":25.5,\"ncm\":\"22030000\",\"cfop\":\"5102\"}]}\n```\n**Normalize the draft** strips punctuation from the tax ID. A draft without a tax ID or lines gets a 422 answer.",
+        "width": 700,
+        "height": 320,
+        "color": 7
+      },
+      "id": "794e23ae-f7b4-5c89-b8f5-647a76732fe7",
+      "name": "Section: draft",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -120,
+        -340
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Checks\nEach line is looked up once for its NCM and once for its CFOP. A code that does not exist comes back as an error item, and **Summarize the code checks** turns it into a problem.",
+        "width": 700,
+        "height": 200,
+        "color": 5
+      },
+      "id": "b51aec55-44d8-5079-8542-a8d6eef8d77f",
+      "name": "Section: checks",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        700,
+        -340
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 3. Recipient, validation and report\nThe CNPJ lookup and the dry-run validation also keep going on error. **Build the report** merges everything into `ready`, `problems`, `recipient_name` and `warnings`.",
+        "width": 700,
+        "height": 200,
+        "color": 3
+      },
+      "id": "28a812c7-1773-5825-abbe-85a69bf775ad",
+      "name": "Section: report",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        -340
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "stackin-pre-issue-check",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "9d887876-34f0-5c4b-b9f6-c598f247814c",
+      "name": "Receive NF-e draft",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -60,
+        0
+      ],
+      "webhookId": "a4f1d291-b316-5340-bee1-b7f127c74c79"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "65b43e11-ac02-5e9a-8109-dba7b55630af",
+              "name": "taxId",
+              "value": "={{ String($json.body.customer.tax_id || '').replace(/\\D/g, '') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "e97f416b-dd62-59af-9105-b20bc63aa873",
+      "name": "Normalize the draft",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        160,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6e10d4c7-7bad-552a-83a3-4df15ff4e441",
+              "leftValue": "={{ $json.taxId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "ab3888fb-2909-5bf2-9ff1-244bb794b52f",
+              "leftValue": "={{ ($json.body.lines || []).length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "2dcfaabc-998d-5c85-a78c-55ba102fb034",
+      "name": "Draft has a tax ID and lines?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        380,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ready: false, problems: ['The draft needs customer.tax_id and at least one line'] } }}",
+        "options": {
+          "responseCode": 422
+        }
+      },
+      "id": "3bf53607-fe95-501a-ad90-bc8bd6bc256f",
+      "name": "Answer 422 for unusable draft",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        620,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.lines",
+        "options": {}
+      },
+      "id": "a917e8c7-fdaa-5a45-b4b1-f045b70e6afb",
+      "name": "Split lines",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        620,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "reference",
+        "operation": "getFiscalCode",
+        "kind": "ncm",
+        "code": "={{ String($json.ncm || '').replace(/\\D/g, '') }}"
+      },
+      "id": "ee49a4fa-230d-5b1c-b292-f865f0edd5e5",
+      "name": "Check NCM",
+      "type": "n8n-nodes-stackin.stackin",
+      "typeVersion": 1,
+      "position": [
+        840,
+        0
+      ],
+      "credentials": {
+        "stackinOAuth2Api": {
+          "id": "",
+          "name": "Stackin OAuth2 API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "reference",
+        "operation": "getFiscalCode",
+        "kind": "cfop",
+        "code": "={{ String($('Split lines').item.json.cfop || '').replace(/\\D/g, '') }}"
+      },
+      "id": "d74ace40-0056-5e71-9afb-8b12acee631e",
+      "name": "Check CFOP",
+      "type": "n8n-nodes-stackin.stackin",
+      "typeVersion": 1,
+      "position": [
+        1060,
+        0
+      ],
+      "credentials": {
+        "stackinOAuth2Api": {
+          "id": "",
+          "name": "Stackin OAuth2 API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const lines = $('Split lines').all();\nconst ncm = $('Check NCM').all();\nconst cfop = $input.all();\nconst problems = [];\n\nfunction outcome(result, label) {\n  if (!result.json.error) {\n    return null;\n  }\n\n  if (String(result.json.error.httpCode) === '404') {\n    return `${label} was not found in the fiscal reference`;\n  }\n\n  return `${label} could not be checked: ${result.json.error.message ?? result.json.error}`;\n}\n\nfor (const [index, line] of lines.entries()) {\n  const found = [\n    outcome(ncm[index], `Line ${index + 1}: NCM ${line.json.ncm}`),\n    outcome(cfop[index], `Line ${index + 1}: CFOP ${line.json.cfop}`),\n  ];\n\n  problems.push(...found.filter(Boolean));\n}\n\nreturn [{ json: { lineProblems: problems } }];\n"
+      },
+      "id": "c70af52f-c9b1-5217-b57e-abf0ae22e1d0",
+      "name": "Summarize the code checks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1280,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "reference",
+        "operation": "getTaxpayer",
+        "taxId": "={{ $('Normalize the draft').first().json.taxId }}"
+      },
+      "id": "5df6d67b-e512-5d15-89d7-6db63d775711",
+      "name": "Look up the recipient",
+      "type": "n8n-nodes-stackin.stackin",
+      "typeVersion": 1,
+      "position": [
+        1500,
+        0
+      ],
+      "credentials": {
+        "stackinOAuth2Api": {
+          "id": "",
+          "name": "Stackin OAuth2 API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "invoice",
+        "operation": "validate",
+        "documentType": "nfe",
+        "recipient": {
+          "client_name": "={{ $('Normalize the draft').first().json.body.customer.name }}",
+          "tax_id": "={{ $('Normalize the draft').first().json.taxId }}",
+          "client_email": "={{ $('Normalize the draft').first().json.body.customer.email }}"
+        },
+        "recipientAddress": {
+          "address": {
+            "street": "={{ $('Normalize the draft').first().json.body.customer.address.street }}",
+            "number": "={{ $('Normalize the draft').first().json.body.customer.address.number }}",
+            "neighborhood": "={{ $('Normalize the draft').first().json.body.customer.address.neighborhood }}",
+            "city": "={{ $('Normalize the draft').first().json.body.customer.address.city }}",
+            "state": "={{ $('Normalize the draft').first().json.body.customer.address.state }}",
+            "zip_code": "={{ $('Normalize the draft').first().json.body.customer.address.zip_code }}"
+          }
+        },
+        "additionalFields": {
+          "additionalBody": "={{ JSON.stringify({ items: $('Normalize the draft').first().json.body.lines.map((line) => ({ description: line.description, unit_price: line.unit_price, product: { quantity: line.quantity, br: { ncm: String(line.ncm || '').replace(/\\D/g, ''), cfop: String(line.cfop || '').replace(/\\D/g, '') } } })) }) }}"
+        }
+      },
+      "id": "713ef980-9694-525a-8604-ce5f8448bb0a",
+      "name": "Dry-run validation",
+      "type": "n8n-nodes-stackin.stackin",
+      "typeVersion": 1,
+      "position": [
+        1720,
+        0
+      ],
+      "credentials": {
+        "stackinOAuth2Api": {
+          "id": "",
+          "name": "Stackin OAuth2 API"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const taxpayer = $('Look up the recipient').first().json;\nconst taxId = $('Normalize the draft').first().json.taxId;\nconst validation = $input.first().json;\nconst problems = [...$('Summarize the code checks').first().json.lineProblems];\n\nif (taxpayer.error && taxId.length === 14) {\n  const missing = String(taxpayer.error.httpCode) === '404';\n\n  problems.push(missing ? 'The recipient CNPJ was not found in the taxpayer registry' : `The recipient CNPJ could not be checked: ${taxpayer.error.message ?? taxpayer.error}`);\n}\n\nif (validation.error) {\n  problems.push(`Validation refused the draft: ${validation.error.message ?? validation.error}`);\n} else if (validation.valid !== true) {\n  problems.push('Validation did not pass');\n}\n\nreturn [\n  {\n    json: {\n      ready: problems.length === 0,\n      problems,\n      recipient_name: taxpayer.name ?? null,\n      warnings: validation.warnings ?? [],\n    },\n  },\n];\n"
+      },
+      "id": "5c42b51e-e4be-55af-8081-19cac06f61b3",
+      "name": "Build the report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1940,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "ea1f233f-6792-5024-ad00-725b45003e27",
+      "name": "Answer with the report",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2160,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Receive NF-e draft": {
+      "main": [
+        [
+          {
+            "node": "Normalize the draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize the draft": {
+      "main": [
+        [
+          {
+            "node": "Draft has a tax ID and lines?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft has a tax ID and lines?": {
+      "main": [
+        [
+          {
+            "node": "Split lines",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Answer 422 for unusable draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split lines": {
+      "main": [
+        [
+          {
+            "node": "Check NCM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check NCM": {
+      "main": [
+        [
+          {
+            "node": "Check CFOP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check CFOP": {
+      "main": [
+        [
+          {
+            "node": "Summarize the code checks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize the code checks": {
+      "main": [
+        [
+          {
+            "node": "Look up the recipient",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Look up the recipient": {
+      "main": [
+        [
+          {
+            "node": "Dry-run validation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dry-run validation": {
+      "main": [
+        [
+          {
+            "node": "Build the report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build the report": {
+      "main": [
+        [
+          {
+            "node": "Answer with the report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
