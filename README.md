@@ -138,6 +138,10 @@ Importable workflows, each run end to end against homologation, are in [`example
 
 In n8n, open **Workflows → Import from file**, then pick your Stackin credential on each node.
 
+Complete templates with sticky notes, placeholders and error handling are in [`templates/`](templates).
+
+Complete templates with sticky notes, placeholders and error handling are in [`templates/`](templates).
+
 ## Development
 
 ```bash

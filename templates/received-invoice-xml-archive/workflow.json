@@ -1,0 +1,437 @@
+{
+  "name": "Archive the XML of every NF-e your suppliers issue against your company",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Received NF-e XML archive\nEvery day the workflow asks Stackin to fetch the NF-e that suppliers issued against your company, downloads the XML of each one it has not archived yet and uploads it to an archive endpoint you choose (an internal service, a document store API or a webhook in front of your bucket). The accountant then finds every purchase XML in one place.\n\n**What it does**\n- **Sync** asks the SEFAZ for documents that are new since the last read\n- Lists up to `listLimit` received documents and keeps only the access keys not archived yet\n- Downloads the XML and posts it as a file (multipart, field `file`, plus the field `access_key`)\n- Remembers each archived key only after the upload succeeded; a failed one is tried again on the next run\n- Posts an alert with the number of documents that failed\n\n**Requirements**\n- Community node `n8n-nodes-stackin` (tested with 0.3.1)\n- A **Stackin API** credential (an API key of the company, created in the Stackin dashboard)\n- An HTTPS endpoint that accepts a multipart upload, and a chat webhook URL for the failure alert\n\n**Setup**\n1. Install the community node and create the Stackin credential.\n2. Pick it on **Sync received invoices**, **List received invoices** and **Download the XML**.\n3. Replace `archiveUrl` and `alertUrl` in **Settings**. Adjust `listLimit` and `maxPerRun` if you receive many documents.\n4. Activate the workflow. The list of archived keys lives in the workflow static data, which n8n only saves for active workflows: a manual run archives again on the next run.\n\n**Limits**\nOnly NF-e received by the company's CNPJ. A document whose XML cannot be downloaded is reported and retried on the next run. If downloads and uploads both fail in one run you get one alert for each step. The memory keeps the last 5000 keys.",
+        "width": 580,
+        "height": 760,
+        "color": 4
+      },
+      "id": "0363b660-8084-56d3-a04c-92fcfeface57",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Fetch\n**Sync** then **List** read the received documents. **Pick keys not archived yet** drops the ones already in the workflow memory and caps the run at `maxPerRun`. With nothing new, the workflow ends here.",
+        "width": 780,
+        "height": 200,
+        "color": 7
+      },
+      "id": "51e47395-46ae-5787-9ecd-58a9e2355910",
+      "name": "Section: fetch",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -120,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Archive\nThe XML is downloaded as binary data and posted to `archiveUrl`. **Remember archived keys** runs only for uploads that succeeded.",
+        "width": 620,
+        "height": 200,
+        "color": 5
+      },
+      "id": "22792c5e-43e2-5c92-a6ca-bd9021a8f731",
+      "name": "Section: archive",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        700,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 3. Failures\nEvery download or upload that fails goes to **Collect failures**. The alert says how many documents wait for the next run.",
+        "width": 620,
+        "height": 200,
+        "color": 3
+      },
+      "id": "2a898424-eade-583a-b852-a0a3b53be516",
+      "name": "Section: failures",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        700,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 6
+            }
+          ]
+        }
+      },
+      "id": "b7e41eac-d4d6-5a88-8bda-9ee0b84302ca",
+      "name": "Every day at 6",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -60,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0b53ad2d-2c7c-5971-947c-16549444f5ca",
+              "name": "archiveUrl",
+              "value": "https://example.com/REPLACE_WITH_YOUR_ARCHIVE_UPLOAD_URL",
+              "type": "string"
+            },
+            {
+              "id": "9e32437a-a111-5fc1-a311-7147a42fa356",
+              "name": "alertUrl",
+              "value": "https://example.com/REPLACE_WITH_YOUR_CHAT_WEBHOOK_URL",
+              "type": "string"
+            },
+            {
+              "id": "2dfaa2fd-25b4-5751-bc6d-677a4d477082",
+              "name": "listLimit",
+              "value": 100,
+              "type": "number"
+            },
+            {
+              "id": "6d20a980-4c76-505f-879f-10e1d54fb740",
+              "name": "maxPerRun",
+              "value": 50,
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "2195361e-bb37-547a-9c24-7ea232412a40",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        160,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "apiKey",
+        "resource": "receivedInvoice",
+        "operation": "sync"
+      },
+      "id": "3333a2b0-4b0e-5170-8e15-7a4b87d24526",
+      "name": "Sync received invoices",
+      "type": "n8n-nodes-stackin.stackin",
+      "typeVersion": 1,
+      "position": [
+        380,
+        0
+      ],
+      "credentials": {
+        "stackinApi": {
+          "id": "",
+          "name": "Stackin API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "apiKey",
+        "resource": "receivedInvoice",
+        "operation": "getAll",
+        "returnAll": false,
+        "limit": "={{ $('Settings').first().json.listLimit }}"
+      },
+      "id": "daa08194-1b85-5bcf-9c2e-de2152650377",
+      "name": "List received invoices",
+      "type": "n8n-nodes-stackin.stackin",
+      "typeVersion": 1,
+      "position": [
+        600,
+        0
+      ],
+      "credentials": {
+        "stackinApi": {
+          "id": "",
+          "name": "Stackin API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $getWorkflowStaticData('global');\nconst archived = new Set(data.archivedKeys ?? []);\nconst limit = $('Settings').first().json.maxPerRun;\nconst fresh = [];\n\nfor (const item of $input.all()) {\n  const key = item.json.access_key;\n\n  if (key && !archived.has(key)) {\n    fresh.push({ json: { access_key: key } });\n  }\n}\n\nreturn fresh.slice(0, limit);\n"
+      },
+      "id": "b723c2a9-710b-5228-8251-5e8a94ab5905",
+      "name": "Pick keys not archived yet",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        820,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "apiKey",
+        "resource": "receivedInvoice",
+        "operation": "getXml",
+        "accessKey": "={{ $json.access_key }}",
+        "binaryPropertyName": "data"
+      },
+      "id": "1d3f36e9-f6a7-5cda-b587-b20f1643b23a",
+      "name": "Download the XML",
+      "type": "n8n-nodes-stackin.stackin",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        0
+      ],
+      "credentials": {
+        "stackinApi": {
+          "id": "",
+          "name": "Stackin API"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.archiveUrl }}",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "access_key",
+              "value": "={{ $json.access_key }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "040175e0-3913-5c35-b763-5742694d281c",
+      "name": "Upload the XML to the archive",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1340,
+        -20
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const data = $getWorkflowStaticData('global');\nconst key = $('Download the XML').item.json.access_key;\nconst archived = data.archivedKeys ?? [];\n\narchived.push(key);\ndata.archivedKeys = archived.slice(-5000);\n\nreturn { json: { access_key: key, archived: true } };\n"
+      },
+      "id": "75bb0fcb-09b4-5f21-be25-81bd87ca0850",
+      "name": "Remember archived keys",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1640,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "failures",
+        "options": {}
+      },
+      "id": "1e500bda-caf2-5af7-a321-7f631a5d6b5f",
+      "name": "Collect failures",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1640,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1e494a35-a843-5de5-93da-ac839b43afb0",
+              "name": "text",
+              "value": "={{ $json.failures.length + ' received NF-e XML could not be archived. They are tried again on the next run.' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "05b583ee-f012-506d-99ee-f6dfd2ab451b",
+      "name": "Describe the failures",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1880,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.alertUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { text: $json.text } }}",
+        "options": {}
+      },
+      "id": "573b0ac6-f146-5338-9af6-47af6ff0395c",
+      "name": "Post failure alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2120,
+        460
+      ]
+    }
+  ],
+  "connections": {
+    "Every day at 6": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Sync received invoices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sync received invoices": {
+      "main": [
+        [
+          {
+            "node": "List received invoices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List received invoices": {
+      "main": [
+        [
+          {
+            "node": "Pick keys not archived yet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick keys not archived yet": {
+      "main": [
+        [
+          {
+            "node": "Download the XML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download the XML": {
+      "main": [
+        [
+          {
+            "node": "Upload the XML to the archive",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Collect failures",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload the XML to the archive": {
+      "main": [
+        [
+          {
+            "node": "Remember archived keys",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Collect failures",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect failures": {
+      "main": [
+        [
+          {
+            "node": "Describe the failures",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Describe the failures": {
+      "main": [
+        [
+          {
+            "node": "Post failure alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

@@ -1,0 +1,405 @@
+{
+  "name": "Issue an NFS-e for every paid order with Stackin",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Paid order to NFS-e\nYour shop or payment system calls the webhook of this workflow when an order is paid. The workflow checks the order, issues an NFS-e (service invoice) with Stackin and answers the caller with the invoice ID and status.\n\n**What it does**\n- Rejects an order that lacks an ID, a total, or the customer name or tax ID (answers 422)\n- Issues the NFS-e with the order ID as idempotency key, so the same order sent twice returns the first invoice instead of issuing a second one\n- If Stackin refuses the issuance, posts an alert to a chat webhook and answers 502 so the caller can retry\n\n**Requirements**\n- Community node `n8n-nodes-stackin` (tested with 0.3.1)\n- A Stackin company with its A1 certificate, and a **Stackin OAuth2 API** credential (Connect, choose the company and environment)\n- A chat or incident webhook URL for alerts (any service that accepts a JSON `text` field)\n\n**Setup**\n1. Install the community node and create the Stackin credential.\n2. Open **Settings** and replace `alertUrl` and `serviceCode`.\n3. Pick your credential on **Issue NFS-e**.\n4. Activate the workflow and point your shop at the **Production URL** of **Receive paid order**.\n\nConnect a homologation credential first: invoices issued there have no fiscal value.\n\n**Limits**\nServices only (NFS-e); an NF-e needs NCM, CFOP and a full address per line. One line per order. The idempotency key is kept by Stackin for 24 hours. A failure that needs a person (no certificate, unknown service code) shows in the alert.",
+        "width": 560,
+        "height": 660,
+        "color": 4
+      },
+      "id": "893e10bd-88f2-5766-b56a-70b049108647",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Receive and check\nThe caller sends JSON like:\n```\n{\"order\":{\"id\":\"ORD-1001\",\"total\":150.0,\"description\":\"Monthly plan\"},\n \"customer\":{\"name\":\"Example Customer Ltda\",\"tax_id\":\"00000000000191\",\"email\":\"customer@example.com\"}}\n```\n**Settings** holds the two values you change. **Order has the required data?** sends incomplete orders to a 422 answer.",
+        "width": 620,
+        "height": 300,
+        "color": 7
+      },
+      "id": "1601f258-d944-505d-9b75-ab716d45b19d",
+      "name": "Section: receive and check",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -120,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Issue\n**Issue NFS-e** sends the order ID as **Idempotency Key** and as **External Reference**. The answer carries the invoice `id`, `status` and, once authorized, `access_key`. If the status is not final yet, the authority's decision arrives later as an `invoice.authorized` or `invoice.rejected` event; the rejected-invoice alert template reacts to the second.",
+        "width": 560,
+        "height": 300,
+        "color": 5
+      },
+      "id": "e1d12a8a-9694-51ac-b663-cbf67a0137b0",
+      "name": "Section: issue",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        700,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 3. Failure\nWhen Stackin refuses the request, the error output builds a short alert with the order ID and the reason, posts it to your chat webhook and answers 502. A failed alert post does not stop the answer to the caller.",
+        "width": 560,
+        "height": 260,
+        "color": 3
+      },
+      "id": "d22c5d55-634b-5cb9-986d-c9926921a93e",
+      "name": "Section: failure",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        700,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "stackin-paid-order",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "70f0dbd5-a47f-5b21-941c-ee68ee25ddb2",
+      "name": "Receive paid order",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -60,
+        0
+      ],
+      "webhookId": "1018c6bb-7d60-569f-a4fa-80a610db18c2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6d481529-08b0-5348-a4ec-39d75049af49",
+              "name": "alertUrl",
+              "value": "https://example.com/REPLACE_WITH_YOUR_CHAT_WEBHOOK_URL",
+              "type": "string"
+            },
+            {
+              "id": "a6de5a11-e6a1-59ba-88c3-7e1635dc52d1",
+              "name": "serviceCode",
+              "value": "REPLACE_WITH_LC116_SERVICE_CODE",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "9ead050c-831d-59c5-96e4-f6f7e8e8d1ec",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        180,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "825919e3-cf9f-5b26-a51c-ea12732063e3",
+              "leftValue": "={{ $json.body.order.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "b11568d0-93e2-51cd-ba04-4a7047f31aa6",
+              "leftValue": "={{ $json.body.order.total }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "12d6ec05-ce62-52c8-a911-4057285c1024",
+              "leftValue": "={{ $json.body.customer.name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "676c53d2-0e2d-55e4-b4c0-e52634a97827",
+              "leftValue": "={{ $json.body.customer.tax_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3de8b63c-b1f1-5d98-b61f-a13321dc22a7",
+      "name": "Order has the required data?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        420,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { error: 'The order needs order.id, order.total above zero, customer.name and customer.tax_id' } }}",
+        "options": {
+          "responseCode": 422
+        }
+      },
+      "id": "79a90f0b-6d26-5ca8-ba96-c10ca81a10f0",
+      "name": "Answer 422 for incomplete order",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        700,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "invoice",
+        "operation": "issue",
+        "documentType": "nfse",
+        "recipient": {
+          "client_name": "={{ $json.body.customer.name }}",
+          "tax_id": "={{ $json.body.customer.tax_id }}",
+          "client_email": "={{ $json.body.customer.email }}"
+        },
+        "lines": {
+          "line": [
+            {
+              "description": "={{ $json.body.order.description || 'Order ' + $json.body.order.id }}",
+              "amount": "={{ $json.body.order.total }}",
+              "service_code": "={{ $json.serviceCode }}"
+            }
+          ]
+        },
+        "options": {
+          "idempotencyKey": "={{ $json.body.order.id }}"
+        },
+        "additionalFields": {
+          "external_reference": "={{ $json.body.order.id }}"
+        }
+      },
+      "id": "c711d8a0-3946-55ae-aaa9-2ba7171d5d74",
+      "name": "Issue NFS-e",
+      "type": "n8n-nodes-stackin.stackin",
+      "typeVersion": 1,
+      "position": [
+        700,
+        60
+      ],
+      "credentials": {
+        "stackinOAuth2Api": {
+          "id": "",
+          "name": "Stackin OAuth2 API"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { invoice_id: $json.id, status: $json.status, access_key: $json.access_key } }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "91cafdaf-e2a8-5e38-8a91-83ea4396f1ac",
+      "name": "Answer 200 with the invoice",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        980,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1e494a35-a843-5de5-93da-ac839b43afb0",
+              "name": "text",
+              "value": "={{ 'Invoice not issued for order ' + $('Receive paid order').item.json.body.order.id + ': ' + ($json.error.message || $json.error) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "8a6a84b4-4598-518a-b9ae-2a2374fe9a12",
+      "name": "Describe the failed issuance",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        980,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').item.json.alertUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { text: $json.text } }}",
+        "options": {}
+      },
+      "id": "15f99321-0c16-5ca3-b8c8-8bd21db6d187",
+      "name": "Post failure alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1220,
+        500
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { error: 'The invoice was not issued', order_id: $('Receive paid order').item.json.body.order.id } }}",
+        "options": {
+          "responseCode": 502
+        }
+      },
+      "id": "1508183d-bf3b-5acb-9ec5-a65a0d0217cc",
+      "name": "Answer 502 so the caller retries",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1460,
+        500
+      ]
+    }
+  ],
+  "connections": {
+    "Receive paid order": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Order has the required data?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Order has the required data?": {
+      "main": [
+        [
+          {
+            "node": "Issue NFS-e",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Answer 422 for incomplete order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Issue NFS-e": {
+      "main": [
+        [
+          {
+            "node": "Answer 200 with the invoice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Describe the failed issuance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Describe the failed issuance": {
+      "main": [
+        [
+          {
+            "node": "Post failure alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post failure alert": {
+      "main": [
+        [
+          {
+            "node": "Answer 502 so the caller retries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
